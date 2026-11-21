@@ -1080,3 +1080,72 @@ select, input {
   font-size: 0.9rem;
   max-width: 800px;
 }
+
+.saved-models-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+.saved-models-scroll table {
+  width: max-content;
+  min-width: 100%;
+}
+
+.saved-models-scroll th,
+.saved-models-scroll td {
+  white-space: nowrap;
+}
+
+.app-footer p {
+  margin: 0.25rem 0;
+}
+
+.app-footer .app-disclaimer {
+  text-align: left;
+  font-style: italic;
+}
+
+.explanation-roc .roc-chart {
+  max-width: 560px;
+}
+
+.explanation-roc .roc-chart img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Hover explanations */
+.tooltip-anchor {
+  position: relative;
+  display: inline-block;
+  cursor: help;
+  border-bottom: 1px dotted #6c757d;
+}
+
+.tooltip-bubble {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 6px);
+  z-index: 20;
+  width: max-content;
+  max-width: 320px;
+  padding: 0.6rem 0.75rem;
+  background: #212529;
+  color: #fff;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  font-weight: 400;
+  line-height: 1.4;
+  text-align: left;
+  white-space: normal;
+  transition: opacity 0.15s;
+  pointer-events: none;
+}
+
+.tooltip-anchor:hover .tooltip-bubble,
+.tooltip-anchor:focus .tooltip-bubble {
+  visibility: visible;
+  opacity: 1;
+}

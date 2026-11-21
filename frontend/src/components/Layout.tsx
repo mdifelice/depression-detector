@@ -9,7 +9,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <LanguageSelector />
       </div>
       {children}
-      <footer className="app-footer">{t("footer.builtBy")}</footer>
+      <footer className="app-footer">
+        <p className="app-disclaimer">{t("footer.disclaimer")}</p>
+        <p>{t("footer.builtBy")}</p>
+      </footer>
     </div>
   );
 }

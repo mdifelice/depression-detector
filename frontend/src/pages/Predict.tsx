@@ -9,6 +9,7 @@ import {
   type PredictionResponse,
 } from "../api";
 import InstanceExplanation from "../components/InstanceExplanation";
+import Tooltip from "../components/Tooltip";
 
 function errorDetail(err: unknown, fallback: string): string {
   if (axios.isAxiosError(err)) {
@@ -20,7 +21,7 @@ function errorDetail(err: unknown, fallback: string): string {
 
 export default function Predict() {
   const { id } = useParams<{ id: string }>();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
 
   const [fields, setFields] = useState<ModelSchemaField[]>([]);
@@ -145,6 +146,23 @@ export default function Predict() {
 
   if (loading) return <p>{t("common.loading")}</p>;
 
+  const pct = (p: number) =>
+    (p * 100).toLocaleString(i18n.language, { maximumFractionDigits: 1 });
+  // probability is always P(positive); the badge shows the confidence in the predicted class.
+  let badgeTip = "";
+  if (prediction) {
+    if (prediction.probability == null) {
+      badgeTip = t("predict.tipBadgeNoProba");
+    } else if (prediction.prediction === 1) {
+      badgeTip = t("predict.tipBadgePositive", { value: pct(prediction.probability) });
+    } else {
+      badgeTip = t("predict.tipBadgeNegative", {
+        value: pct(1 - prediction.probability),
+        positive: pct(prediction.probability),
+      });
+    }
+  }
+
   return (
     <div className="predict-page">
       <header>
@@ -252,16 +270,28 @@ export default function Predict() {
           <section className="prediction-result">
             <h2>{t("predict.result")}</h2>
             <div className="prediction-card">
-              <span className={`prediction-badge ${prediction.label.includes("positive") ? "badge-positive" : "badge-negative"}`}>
-                {prediction.label.toUpperCase()}
-              </span>
+              <Tooltip content={badgeTip}>
+                <span className={`prediction-badge ${prediction.label.includes("positive") ? "badge-positive" : "badge-negative"}`}>
+                  {prediction.label.toUpperCase()}
+                </span>
+              </Tooltip>
               <p>
-                {t("predict.predictionValue", {
-                  value: prediction.prediction === 1 ? t("predict.positive") : t("predict.negative"),
-                })}
+                <Tooltip content={t("predict.tipPredictionValue")}>
+                  {t("predict.predictionValue", {
+                    value: prediction.prediction === 1 ? t("predict.positive") : t("predict.negative"),
+                  })}
+                </Tooltip>
               </p>
               {prediction.probability != null && (
-                <p>{t("predict.probability", { value: prediction.probability.toFixed(4) })}</p>
+                <p>
+                  <Tooltip
+                    content={t("predict.tipProbability", {
+                      value: pct(prediction.probability),
+                    })}
+                  >
+                    {t("predict.probability", { value: prediction.probability.toFixed(4) })}
+                  </Tooltip>
+                </p>
               )}
             </div>
           </section>

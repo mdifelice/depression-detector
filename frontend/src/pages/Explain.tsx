@@ -19,6 +19,7 @@ export default function Explain() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState(0);
+  const [rocMissing, setRocMissing] = useState(false);
 
   useEffect(() => {
     if (!id) return;
@@ -88,6 +89,9 @@ export default function Explain() {
 
   const version = data.generated_at ? `?v=${encodeURIComponent(data.generated_at)}` : "";
   const chartUrl = (name: string) => `/static/${id}/charts/${name}${version}`;
+
+  // The ROC chart is written at training time for every model as <model>_roc.png.
+  const rocUrl = data.model_name ? chartUrl(`${data.model_name}_roc.png`) : null;
 
   const nSamples = sample_indices.length;
   const current = selected < nSamples ? selected : 0;
@@ -251,6 +255,21 @@ export default function Explain() {
               })}
             </tbody>
           </table>
+        </section>
+      )}
+
+      {/* ROC CURVE */}
+      {rocUrl && !rocMissing && (
+        <section className="explanation-roc">
+          <h2>{t("explain.roc")}</h2>
+          <p className="explanation-hint">{t("explain.rocHint")}</p>
+          <div className="chart-card roc-chart">
+            <img
+              src={rocUrl}
+              alt={t("explain.rocAlt", { model: data.model_name })}
+              onError={() => setRocMissing(true)}
+            />
+          </div>
         </section>
       )}
     </div>

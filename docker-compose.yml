@@ -1,10 +1,7 @@
 services:
   backend:
     build: ./backend
-    env_file: .env
-    environment:
-      - ALLOWED_ORIGINS=http://localhost,http://localhost:80
-      - FRONTEND_URL=http://localhost
+    env_file: ./backend/.env.prod
     volumes:
       - app-data:/data
       - app-models:/models
@@ -13,8 +10,6 @@ services:
   frontend:
     build:
       context: ./frontend
-      args:
-        - VITE_API_URL=
     ports:
       - "80:80"
     depends_on:

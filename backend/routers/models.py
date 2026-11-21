@@ -305,6 +305,30 @@ def _encoding_legend(model_data: dict, max_values: int = 30) -> dict[str, dict[s
     return legend
 
 
+def _one_hot_legend(model_data: dict, metadata: DatasetMetadata) -> dict[str, dict[str, str]]:
+    """one-hot column -> {"column": original column, "value": original value}, so rules such as
+    '0.00 < Relationship_status_Single <= 1.00' can be read as 'Relationship_status = Single'.
+    Mirrors the column naming of one_hot_encode (multi-value: col__val, categorical: col_val)."""
+    sources = [(col, "__") for col in metadata.multi_value_columns]
+    sources += [
+        (col, "_") for col, cfg in metadata.categorical_columns.items()
+        if not getattr(cfg, "ordinal", True)
+    ]
+    legend: dict[str, dict[str, str]] = {}
+    for ohe_col in model_data.get("ohe_columns", []):
+        if ohe_col in model_data.get("ordinal_mappings", {}):
+            continue  # number-encoded fallback, handled by the ordinal legend
+        candidates = [
+            (col, sep) for col, sep in sources if ohe_col.startswith(f"{col}{sep}")
+        ]
+        if not candidates:
+            continue
+        # Longest source name wins ("A_B" over "A"); "__" wins over "_" on ties.
+        col, sep = max(candidates, key=lambda c: (len(c[0]), len(c[1])))
+        legend[ohe_col] = {"column": col, "value": ohe_col[len(col) + len(sep):]}
+    return legend
+
+
 @router.post("/{dataset_id}/predict", response_model=PredictionResponse)
 async def predict(dataset_id: str, request: Request, payload: PredictionRequest):
     get_current_user(request)
@@ -366,6 +390,7 @@ def explain_prediction(dataset_id: str, request: Request, payload: PredictionReq
         "methods": methods,
         "instance": [{"feature": c, "value": float(df[c].iloc[0])} for c in df.columns],
         "legend": _encoding_legend(model_data),
+        "one_hot": _one_hot_legend(model_data, metadata),
         **explanations,
     }
 

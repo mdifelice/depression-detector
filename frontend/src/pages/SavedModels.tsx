@@ -35,6 +35,7 @@ export default function SavedModels() {
         ) : models.length === 0 ? (
           <p>{t("models.empty")}</p>
         ) : (
+          <div className="saved-models-scroll">
           <table>
             <thead>
               <tr>
@@ -85,6 +86,7 @@ export default function SavedModels() {
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </main>
     </div>

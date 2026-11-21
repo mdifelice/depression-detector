@@ -7,8 +7,8 @@ RUN npm ci
 
 COPY . .
 
-ARG VITE_API_URL=""
-RUN npm run build
+# Vite loads frontend/.env.prod (VITE_* vars) for --mode prod
+RUN npm run build -- --mode prod
 
 FROM nginx:alpine
 

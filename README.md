@@ -116,9 +116,18 @@ Models trained before this version must be retrained to get LIME/Anchor.
 Build and run the full stack with Docker:
 
 ```bash
-cp .env.example .env
-# edit .env with your Google OAuth credentials and production settings
+cp backend/.env.prod.example backend/.env.prod
+cp frontend/.env.prod.example frontend/.env.prod
+# edit both files with your Google OAuth credentials and production settings
 docker compose up --build
+```
+
+For local development with live reload (uses `.env.dev`, created from `.env.dev.example`):
+
+```bash
+cp backend/.env.dev.example backend/.env.dev
+cp frontend/.env.dev.example frontend/.env.dev
+docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 ```
 
 The app will be available at `http://localhost`. To use a different port, update the `ports` mapping in `docker-compose.yml`:

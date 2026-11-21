@@ -11,7 +11,8 @@
     "close": "Close"
   },
   "footer": {
-    "builtBy": "Built by Gemis - 2026"
+    "builtBy": "Built by Gemis - 2026",
+    "disclaimer": "Notice: this system is a Clinical Decision Support System (CDSS) and may contain errors. Its results do not replace the judgment of a qualified healthcare professional."
   },
   "status": {
     "running": "Running",
@@ -161,6 +162,11 @@
     "result": "Prediction Result",
     "positive": "Positive",
     "negative": "Negative",
+    "tipBadgePositive": "According to the model, there is a {{value}}% chance that this person has depression. This is a statistical estimate to support clinical decisions, not a diagnosis.",
+    "tipBadgeNegative": "According to the model, there is a {{value}}% chance that this person does NOT have depression (only a {{positive}}% chance that they do). This is a statistical estimate to support clinical decisions, not a diagnosis.",
+    "tipBadgeNoProba": "Model result for this case. This model does not provide a probability. It is an estimate to support clinical decisions, not a diagnosis.",
+    "tipPredictionValue": "Positive: the model estimates the person is more likely to have depression. Negative: it estimates they are more likely not to.",
+    "tipProbability": "Depression probability estimated by the model, from 0 to 1 (0 = none, 1 = certain). {{value}}% is this value multiplied by 100.",
     "predictionValue": "Prediction: {{value}}",
     "probability": "Probability: {{value}}",
     "browseTitle": "Select a record to prefill",
@@ -170,6 +176,22 @@
     "explainTitle": "Why this prediction?",
     "explaining": "Computing LIME and Anchor explanations...",
     "explainFail": "Could not compute the explanations",
+    "tipAnchorIf": "Decision rule: if a case meets ALL the conditions in the list, the model almost always gives the same answer.",
+    "tipAnchorCondition": "In this case the value is: {{value}}, so it meets the condition \"{{rule}}\". This condition is one of those that together support the prediction.",
+    "tipAnchorConditionNoValue": "This case meets the condition \"{{rule}}\". It is one of those that together support the prediction.",
+    "tipAnchorThen": "Model result for cases that meet the rule: {{value}}. It holds in about {{precision}}% of similar cases.",
+    "tipAnchorNone": "The model almost always gives the same answer regardless of the case's values, so no condition is needed.",
+    "tipAnchorPrecision": "Out of every 100 similar cases that meet the rule, the model predicts \"{{prediction}}\" in about {{value}}. The higher, the more reliable the rule (maximum 100%).",
+    "tipAnchorCoverage": "The rule applies to about {{value}}% of similar cases. A low value means the rule is very specific; it does not mean it is wrong.",
+    "tipRaises": "raises",
+    "tipLowers": "lowers",
+    "tipWeightClass": "This factor pushes toward \"{{direction}}\". When it applies, it {{change}} the probability of a positive result by about {{points}} percentage points (weight {{weight}}). {{strength}} effect. The weight is on a probability scale: 0.10 equals 10 percentage points; in practice it almost always stays between -1 and +1.",
+    "tipWeightRegression": "When it applies, this factor {{change}} the model output by {{value}} units.",
+    "tipRule": "For \"{{feature}}\" this case has the value: {{value}}. That is why it meets the condition \"{{rule}}\", which LIME uses to explain the prediction.",
+    "tipProba": "Probability estimated by the model for this case, from 0% to 100%. Both values add up to 100%.",
+    "tipScore": "Shows how reliable this explanation is (0 to 1). Result: {{fit}} fit. The closer to 1, the more the weights can be trusted.",
+    "strength": { "veryWeak": "Very mild", "weak": "Mild", "moderate": "Moderate", "strong": "Strong" },
+    "fit": { "good": "good", "fair": "medium", "low": "low" },
     "limeTitle": "LIME",
     "limeHint": "The 5 features that matter most for this input. Positive weights push towards the positive class, negative weights towards the negative class.",
     "limeHintRegression": "The 5 features that matter most for this input. Positive weights raise the model output, negative weights lower it.",
@@ -196,6 +218,9 @@
     "defCoverage": "Measures the share of similar inputs that satisfy the rule. Good: as high as possible without losing precision; there's no fixed threshold."
   },
   "explain": {
+    "roc": "ROC curve",
+    "rocHint": "How well the model separates the classes, evaluated on the test data.",
+    "rocAlt": "ROC curve of {{model}}",
     "title": "Model Explanation",
     "loading": "Loading explanation...",
     "fail": "Failed to load explanation",

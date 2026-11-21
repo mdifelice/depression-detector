@@ -2,19 +2,25 @@ fastapi
 uvicorn[standard]
 python-multipart
 python-dotenv
-pandas
+pandas==2.3.3
 openpyxl
 google-auth
 google-auth-oauthlib
 starlette-session
 itsdangerous
-scikit-learn
-xgboost
-imbalanced-learn
+scikit-learn==1.9.1
+xgboost==3.4.1
+imbalanced-learn==0.14.2
 joblib
-matplotlib
-shap[plots]
-lime
+numpy==1.26.4
+scipy==1.17.1
+matplotlib==3.11.2
+shap[plots]==0.49.1
+lime==0.2.0.1
 # Anchor explanations. Needs Python <= 3.12 (alibi pins numpy<2). >=0.9 stops pip from
 # silently resolving to a 2021 release when other packages are unpinned.
-alibi>=0.9; python_version < "3.13"
+alibi==0.9.6; python_version < "3.13"
+# alibi pulls in spaCy; without pins pip backtracks into ancient thinc/blis sdists that fail to compile.
+spacy==3.7.5; python_version < "3.13"
+thinc==8.2.5; python_version < "3.13"
+blis==0.7.11; python_version < "3.13"

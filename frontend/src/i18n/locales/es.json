@@ -11,7 +11,8 @@
     "close": "Cerrar"
   },
   "footer": {
-    "builtBy": "Hecho por Gemis - 2026"
+    "builtBy": "Hecho por Gemis - 2026",
+    "disclaimer": "Aviso: este sistema es un Sistema de Apoyo a la Decisión Clínica (CDSS) y puede contener errores. Sus resultados no reemplazan el juicio de un profesional de la salud calificado."
   },
   "status": {
     "running": "En ejecución",
@@ -161,6 +162,11 @@
     "result": "Resultado de la predicción",
     "positive": "Positivo",
     "negative": "Negativo",
+    "tipBadgePositive": "Según el modelo, hay un {{value}}% de probabilidad de que esta persona presente depresión. Es una estimación estadística de apoyo a la decisión clínica, no un diagnóstico.",
+    "tipBadgeNegative": "Según el modelo, hay un {{value}}% de probabilidad de que esta persona NO presente depresión (solo un {{positive}}% de probabilidad de que sí). Es una estimación estadística de apoyo a la decisión clínica, no un diagnóstico.",
+    "tipBadgeNoProba": "Resultado del modelo para este caso. Este modelo no entrega una probabilidad. Es una estimación de apoyo a la decisión clínica, no un diagnóstico.",
+    "tipPredictionValue": "Positivo: el modelo estima que es más probable que la persona presente depresión. Negativo: estima que es más probable que no.",
+    "tipProbability": "Probabilidad de depresión estimada por el modelo, de 0 a 1 (0 = ninguna, 1 = total). {{value}}% equivale a este valor multiplicado por 100.",
     "predictionValue": "Predicción: {{value}}",
     "probability": "Probabilidad: {{value}}",
     "browseTitle": "Selecciona un registro para prellenar",
@@ -170,6 +176,22 @@
     "explainTitle": "¿Por qué esta predicción?",
     "explaining": "Calculando explicaciones LIME y Anchor...",
     "explainFail": "No se pudieron calcular las explicaciones",
+    "tipAnchorIf": "Regla de decisión: si un caso cumple TODAS las condiciones de la lista, el modelo da casi siempre la misma respuesta.",
+    "tipAnchorCondition": "En este caso el valor es: {{value}}, por eso cumple la condición «{{rule}}». Esta condición es una de las que, en conjunto, sostienen la predicción.",
+    "tipAnchorConditionNoValue": "Este caso cumple la condición «{{rule}}». Es una de las que, en conjunto, sostienen la predicción.",
+    "tipAnchorThen": "Resultado del modelo para los casos que cumplen la regla: {{value}}. Se mantiene en alrededor del {{precision}}% de los casos parecidos.",
+    "tipAnchorNone": "El modelo da casi siempre la misma respuesta, sin importar los valores del caso, por eso no se necesita ninguna condición.",
+    "tipAnchorPrecision": "De cada 100 casos parecidos que cumplen la regla, el modelo predice «{{prediction}}» en unos {{value}}. Cuanto más alto, más confiable es la regla (máximo 100%).",
+    "tipAnchorCoverage": "La regla se cumple en aproximadamente el {{value}}% de los casos parecidos. Un valor bajo significa que la regla es muy específica; no indica que sea incorrecta.",
+    "tipRaises": "aumenta",
+    "tipLowers": "reduce",
+    "tipWeightClass": "Este factor empuja hacia «{{direction}}». Cuando se cumple, {{change}} la probabilidad de resultado positivo en aproximadamente {{points}} puntos porcentuales (peso {{weight}}). Efecto {{strength}}. El peso está en escala de probabilidad: 0,10 equivale a 10 puntos porcentuales; en la práctica casi siempre queda entre -1 y +1.",
+    "tipWeightRegression": "Cuando se cumple, este factor {{change}} la salida del modelo en {{value}} unidades.",
+    "tipRule": "Para «{{feature}}» este caso tiene el valor: {{value}}. Por eso cumple la condición «{{rule}}», que es la que LIME usa para explicar la predicción.",
+    "tipProba": "Probabilidad estimada por el modelo para este caso, de 0% a 100%. Ambos valores suman 100%.",
+    "tipScore": "Indica qué tan confiable es esta explicación (de 0 a 1). Valor obtenido: ajuste {{fit}}. Cuanto más cerca de 1, más se puede confiar en los pesos.",
+    "strength": { "veryWeak": "muy leve", "weak": "leve", "moderate": "moderado", "strong": "fuerte" },
+    "fit": { "good": "bueno", "fair": "medio", "low": "bajo" },
     "limeTitle": "LIME",
     "limeHint": "Las 5 características que más importan para este caso. Los pesos positivos empujan hacia la clase positiva y los negativos hacia la clase negativa.",
     "limeHintRegression": "Las 5 características que más importan para este caso. Los pesos positivos aumentan la salida del modelo y los negativos la reducen.",
@@ -196,6 +218,9 @@
     "defCoverage": "Mide el porcentaje de casos parecidos que cumplen la regla. Buen valor: lo más alto posible sin perder precisión."
   },
   "explain": {
+    "roc": "Curva ROC",
+    "rocHint": "Capacidad del modelo para distinguir entre las clases, evaluada con los datos de prueba.",
+    "rocAlt": "Curva ROC de {{model}}",
     "title": "Explicación del modelo",
     "loading": "Cargando explicación...",
     "fail": "No se pudo cargar la explicación",

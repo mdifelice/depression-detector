@@ -226,6 +226,8 @@ export interface PredictionExplanation {
   methods: string[];
   instance: { feature: string; value: number }[];
   legend: Record<string, Record<string, string>>;
+  /** one-hot column -> original column and value (absent on older backends) */
+  one_hot?: Record<string, { column: string; value: string }>;
   lime?: LimeExplanation;
   anchor?: AnchorExplanation;
 }
