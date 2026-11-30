@@ -4,6 +4,7 @@
     "back": "Atrás",
     "actions": "Acciones",
     "delete": "Eliminar",
+    "save": "Guardar",
     "saving": "Guardando...",
     "model": "Modelo",
     "status": "Estado",
@@ -25,18 +26,37 @@
     "recall": "Sensibilidad",
     "auc": "AUC"
   },
+  "appTitle": {
+    "line1": "Sistema de Apoyo a la Decisión Clínica",
+    "line2": "Apoyo al Diagnóstico de Depresión"
+  },
   "login": {
-    "title": "Detector de Depresión",
     "subtitle": "Inicia sesión con tu cuenta de Google para continuar."
   },
+  "editor": {
+    "bold": "Negrita",
+    "italic": "Cursiva",
+    "underline": "Subrayado",
+    "bulletList": "Lista con viñetas",
+    "numberedList": "Lista numerada",
+    "link": "Insertar enlace",
+    "linkPrompt": "URL del enlace",
+    "clearFormat": "Borrar formato"
+  },
   "dashboard": {
-    "title": "Detector de Depresión",
-    "models": "Modelos",
     "logout": "Cerrar sesión",
     "upload": "Subir dataset",
     "uploading": "Subiendo...",
     "empty": "Aún no hay datasets subidos.",
+    "dataset": "Dataset",
     "filename": "Nombre de archivo",
+    "edit": "Editar",
+    "editTitle": "Editar dataset",
+    "editFailed": "No se pudo guardar el dataset.",
+    "name": "Nombre",
+    "namePlaceholder": "Nombre del dataset",
+    "description": "Descripción",
+    "descriptionPlaceholder": "Escribe una descripción para este dataset...",
     "uploaded": "Subido el",
     "configure": "Configurar",
     "configureHint": "Configura una columna objetivo antes de entrenar",
@@ -44,11 +64,13 @@
     "trainHint": "Entrena primero para ver resultados",
     "results": "Resultados",
     "resultsHint": "Aún no hay resultados de entrenamiento",
+    "predict": "Predecir",
     "deleteConfirm": "¿Seguro que quieres eliminar este dataset?"
   },
   "configure": {
     "title": "Configurar: {{filename}}",
     "datasetInfo": "Información del dataset",
+    "description": "Descripción",
     "rows_one": "Fila: {{count}}",
     "rows_other": "Filas: {{count}}",
     "columns_one": "Columna: {{count}}",
@@ -139,9 +161,11 @@
     "title": "Realizar una predicción",
     "prefill": "Prellenar con un registro real:",
     "randomRecord": "Registro aleatorio",
+    "randomValues": "Valores aleatorios",
     "browseRecords": "Explorar registros...",
     "randomFail": "No se pudo cargar una fila aleatoria",
     "fail": "La predicción falló",
+    "fillAll": "Completa todos los campos antes de predecir.",
     "select": "Seleccionar...",
     "range": "Rango: {{min}} – {{max}}",
     "commaSeparated": "Valores separados por comas",
@@ -149,15 +173,29 @@
     "enterValue": "Introduce un valor",
     "predict": "Predecir",
     "predicting": "Prediciendo...",
+    "explainModel": "Explicar modelo",
     "result": "Resultado de la predicción",
     "positive": "Positivo",
     "negative": "Negativo",
     "predictionValue": "Predicción: {{value}}",
     "probability": "Probabilidad: {{value}}",
+    "recordExplanation": "Explicación del registro",
+    "explaining": "Calculando explicación SHAP...",
+    "explainFail": "No se pudo generar la explicación para este registro.",
     "browseTitle": "Selecciona un registro para prellenar",
     "loadingRecords": "Cargando registros...",
     "noRecords": "No hay registros disponibles.",
-    "use": "Usar"
+    "use": "Usar",
+    "resultExplain": "En palabras simples: leyendo las respuestas de este estudiante, el modelo estima un {{prob}}% de probabilidad de depresión según los patrones aprendidos del dataset; por eso el resultado es {{label}}.",
+    "resultExplainNoProb": "En palabras simples: el modelo comparó las respuestas de este estudiante con los patrones aprendidos del dataset y llegó a {{label}}. Este modelo no estima una probabilidad, así que léelo como una señal de tamizaje, no como un diagnóstico.",
+    "disclaimer": "En cualquier caso, esto es una ayuda estadística de tamizaje, no un diagnóstico médico: un resultado positivo debe confirmarlo un profesional de la salud.",
+    "shapChartsExplain": "En palabras simples: el primer gráfico (cascada) muestra cómo se llegó a la decisión: parte de {{base}} y cada barra es una respuesta de este estudiante — las rojas empujan la predicción hacia la depresión y las azules la alejan. El segundo gráfico ordena qué variables pesaron más en esta decisión.",
+    "shapInfluence": "En palabras simples: para este registro, {{push}} de las {{total}} columnas empujan la predicción hacia la depresión y {{pull}} la alejan. La influencia más pesada fue «{{top}}», con el {{share}}% del efecto total — la tabla de abajo muestra cuánto movió cada columna la decisión.",
+    "shapTopInfluences": "Principales influencias de este registro",
+    "direction": "Dirección",
+    "directionPush": "Hacia la depresión",
+    "directionPull": "Lejos de la depresión",
+    "influence": "Influencia"
   },
   "explain": {
     "title": "Explicación del modelo",
@@ -175,6 +213,40 @@
     "feature": "Característica",
     "value": "Valor",
     "shap": "SHAP",
-    "effect": "Efecto"
+    "effect": "Efecto",
+    "metricsTitle": "¿Qué tan bueno es el modelo?",
+    "metric": {
+      "f1": {
+        "high": "El F1 combina las dos formas en que el modelo puede fallar. Con {{value}}, detecta a casi todos los estudiantes con depresión y mantiene las falsas alarmas muy bajas: una segunda opinión confiable.",
+        "medium": "El F1 combina las dos formas en que el modelo puede fallar. Con {{value}}, trabaja razonablemente bien, pero aún pierde algunos casos o marca por error a estudiantes sanos.",
+        "low": "El F1 combina las dos formas en que el modelo puede fallar. Con {{value}}, falla a menudo: o deja pasar a muchos estudiantes con depresión o genera demasiadas falsas alarmas."
+      },
+      "recall": {
+        "high": "De cada 10 estudiantes que realmente tienen depresión, el modelo detecta {{count}}. Solo unos pocos pasan desapercibidos.",
+        "medium": "De cada 10 estudiantes que realmente tienen depresión, el modelo detecta {{count}}; los otros {{remaining}} quedarían fuera del tamizaje.",
+        "low": "De cada 10 estudiantes que realmente tienen depresión, el modelo detecta solo {{count}}: la mayoría pasaría desapercibida, un fallo grave para una herramienta de tamizaje."
+      },
+      "precision": {
+        "high": "Cuando el modelo marca a un estudiante, acierta el {{value}} de las veces: unos {{count}} de cada 10 alertas son casos reales y las falsas alarmas son raras.",
+        "medium": "Cuando marca a un estudiante, acierta el {{value}} de las veces: unos {{count}} de cada 10 alertas son casos reales; el resto son falsas alarmas.",
+        "low": "Cuando marca a un estudiante, acierta solo el {{value}} de las veces: unos {{count}} de cada 10 alertas son reales — la mayoría de los estudiantes marcados está sana."
+      },
+      "accuracy": {
+        "high": "Contando a todos, el modelo acierta el {{value}} de las veces: unos {{count}} de cada 10 estudiantes clasificados correctamente.",
+        "medium": "Contando a todos, el modelo acierta el {{value}} de las veces: unos {{count}} de cada 10, así que unos {{remaining}} quedan mal clasificados.",
+        "low": "Contando a todos, el modelo acierta solo el {{value}} de las veces: unos {{count}} de cada 10; casi la mitad de los estudiantes quedaría mal clasificada."
+      },
+      "auc": {
+        "high": "Empareja a un estudiante con depresión y a uno sin ella: el modelo le da la puntuación de riesgo más alta al primero el {{value}} de las veces. Con este valor separa a los dos grupos casi perfectamente.",
+        "medium": "Empareja a un estudiante con depresión y a uno sin ella: el modelo le da la puntuación de riesgo más alta al primero el {{value}} de las veces — claramente mejor que lanzar una moneda, aunque los grupos aún se solapan.",
+        "low": "Empareja a un estudiante con depresión y a uno sin ella: el modelo le da la puntuación de riesgo más alta al primero solo el {{value}} de las veces — apenas mejor que adivinar; los dos grupos son difíciles de distinguir."
+      }
+    },
+    "globalAuc": "En palabras simples: con un AUC de {{value}}, si eligieras a un estudiante con depresión y a otro sin ella, el modelo le daría la puntuación de riesgo más alta al primero el {{value}} de las veces — cuanto más cercano al 100%, mejor distingue a los dos grupos.",
+    "globalCharts": "En palabras simples: los gráficos de arriba muestran qué tiene en cuenta el modelo en general. La variable que más mueve sus decisiones es «{{top}}», seguida de «{{second}}». En el beeswarm, cada punto es un estudiante: los que están a la derecha empujan la predicción hacia la depresión, los de la izquierda la alejan, y los puntos rojos indican valores altos de esa variable.",
+    "globalChartsOne": "En palabras simples: los gráficos de arriba muestran que las decisiones del modelo se basan sobre todo en «{{top}}». En el beeswarm, cada punto es un estudiante: los de la derecha empujan la predicción hacia la depresión y los de la izquierda la alejan, y los puntos rojos indican valores altos de esa variable.",
+    "localOutcome": "En palabras simples: para este estudiante, el modelo predice {{label}} con una probabilidad de {{prob}}%: a partir del 50% el registro queda marcado como positivo.",
+    "localOutcomeNoProb": "En palabras simples: para este estudiante, el modelo predice {{label}}.",
+    "localDrivers": "¿Qué respuestas pesaron más? «{{topPush}}» empujó la predicción más hacia la depresión y «{{topPull}}» la alejó más. En la cascada, las barras rojas suben el riesgo y las azules lo bajan."
   }
 }

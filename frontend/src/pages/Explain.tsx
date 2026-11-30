@@ -1,51 +1,104 @@
 import { useState, useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { modelsApi, type ExplanationData } from "../api";
+import { modelsApi, assetUrl, type ExplanationData, type SavedModelInfo } from "../api";
+import Layout from "../components/Layout";
+
+function pct(v: number): string {
+  return `${(v * 100).toFixed(1)}%`;
+}
+
+const METRIC_DEFS = [
+  { key: "f1", hi: 0.8, lo: 0.6 },
+  { key: "recall", hi: 0.8, lo: 0.6 },
+  { key: "precision", hi: 0.8, lo: 0.6 },
+  { key: "accuracy", hi: 0.85, lo: 0.7 },
+  { key: "auc", hi: 0.85, lo: 0.7 },
+] as const;
+
+function MetricsSection({ metrics }: { metrics?: SavedModelInfo["metrics"] }) {
+  const { t } = useTranslation();
+  return (
+    <section className="explain-metrics">
+      <div className="metrics-grid">
+        {METRIC_DEFS.map(({ key, hi, lo }) => {
+          const value = metrics?.[key];
+          if (value == null || Number.isNaN(value)) return null;
+          const count = Math.min(10, Math.max(0, Math.round(value * 10)));
+          const level = value >= hi ? "high" : value >= lo ? "medium" : "low";
+          return (
+            <div className="metric-card" key={key}>
+              <span className="metric-label">{t(`metrics.${key}`)}</span>
+              <span className="metric-value">{pct(value)}</span>
+              <p className="metric-explain">
+                {t(`explain.metric.${key}.${level}`, {
+                  value: pct(value),
+                  count,
+                  remaining: 10 - count,
+                })}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
 
 export default function Explain() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [data, setData] = useState<ExplanationData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState(0);
+  const [modelInfo, setModelInfo] = useState<SavedModelInfo | null>(null);
 
   useEffect(() => {
     if (!id) return;
-    modelsApi
-      .getExplanation(id)
-      .then((res) => {
-        setData(res.data);
-        if (res.data.error) setError(res.data.error);
-      })
-      .catch((err) => {
-        setError(err.response?.data?.detail || t("explain.fail"));
+    Promise.allSettled([modelsApi.getExplanation(id), modelsApi.get(id)])
+      .then(([explRes, infoRes]) => {
+        if (explRes.status === "fulfilled") {
+          setData(explRes.value.data);
+          if (explRes.value.data.error) setError(explRes.value.data.error);
+        } else {
+          const err = explRes.reason as {
+            response?: { data?: { detail?: string } };
+          };
+          setError(err?.response?.data?.detail || t("explain.fail"));
+        }
+        if (infoRes.status === "fulfilled") setModelInfo(infoRes.value.data);
       })
       .finally(() => setLoading(false));
   }, [id]);
 
-  if (loading) return <div className="explanation"><p>{t("explain.loading")}</p></div>;
-  if (error && !data) return (
-    <div className="explanation">
-      <header>
-        <h1>{t("explain.title")}</h1>
-        <button onClick={() => navigate(-1)}>{t("common.back")}</button>
-      </header>
-      <p className="error-text">{error}</p>
-    </div>
-  );
+  if (loading)
+    return (
+      <Layout subtitle={t("explain.title")}>
+        <div className="explanation">
+          <p>{t("explain.loading")}</p>
+        </div>
+      </Layout>
+    );
+  if (error && !data)
+    return (
+      <Layout subtitle={t("explain.title")}>
+        <div className="explanation">
+          <p className="error-text">{error}</p>
+          {modelInfo && <MetricsSection metrics={modelInfo.metrics} />}
+        </div>
+      </Layout>
+    );
 
-  if (!data || !data.feature_names.length) return (
-    <div className="explanation">
-      <header>
-        <h1>{t("explain.title")}</h1>
-        <button onClick={() => navigate(-1)}>{t("common.back")}</button>
-      </header>
-      <p>{t("explain.noData")}</p>
-    </div>
-  );
+  if (!data || !data.feature_names.length)
+    return (
+      <Layout subtitle={t("explain.title")}>
+        <div className="explanation">
+          <p>{t("explain.noData")}</p>
+          {modelInfo && <MetricsSection metrics={modelInfo.metrics} />}
+        </div>
+      </Layout>
+    );
 
   const {
     feature_names,
@@ -80,16 +133,54 @@ export default function Explain() {
 
   const maxAbs = Math.max(...rowContributions.map((c) => Math.abs(c.shap)), 1e-9);
 
-  return (
-    <div className="explanation">
-      <header>
-        <h1>{t("explain.title")}</h1>
-        <div className="explanation-actions">
-          <button onClick={() => navigate(-1)}>{t("common.back")}</button>
-        </div>
-      </header>
+  const topFeatures = feature_names
+    .map((name, j) => ({
+      name,
+      mean:
+        shap_values.reduce((sum, row) => sum + Math.abs(row[j] ?? 0), 0) /
+        Math.max(1, shap_values.length),
+    }))
+    .sort((a, b) => b.mean - a.mean);
 
+  const auc = modelInfo?.metrics?.auc;
+  const aucText =
+    auc != null && !Number.isNaN(auc)
+      ? t("explain.globalAuc", { value: pct(auc) })
+      : null;
+  const globalChartsText =
+    topFeatures.length > 1
+      ? t("explain.globalCharts", {
+          top: topFeatures[0].name,
+          second: topFeatures[1].name,
+        })
+      : topFeatures.length === 1
+        ? t("explain.globalChartsOne", { top: topFeatures[0].name })
+        : null;
+
+  const selLabel =
+    predicted_labels[selected] === 1 ? t("predict.positive") : t("predict.negative");
+  const selProb = proba_positive[selected];
+  const outcomeText =
+    selProb != null
+      ? t("explain.localOutcome", {
+          label: selLabel,
+          prob: (selProb * 100).toFixed(1),
+        })
+      : t("explain.localOutcomeNoProb", { label: selLabel });
+
+  const topPush = rowContributions.find((c) => c.shap > 0);
+  const topPull = rowContributions.find((c) => c.shap < 0);
+  const driversText =
+    topPush && topPull
+      ? t("explain.localDrivers", { topPush: topPush.name, topPull: topPull.name })
+      : null;
+
+  return (
+    <Layout subtitle={t("explain.title")}>
+      <div className="explanation">
       {error && <p className="error-text">{error}</p>}
+
+      {modelInfo && <MetricsSection metrics={modelInfo.metrics} />}
 
       {/* GLOBAL */}
       <section className="explanation-global">
@@ -98,7 +189,7 @@ export default function Explain() {
           {importanceChart && (
             <div className="chart-card">
               <img
-                src={`/static/${id}/charts/${importanceChart}`}
+                src={assetUrl(`/static/${id}/charts/${importanceChart}`)}
                 alt={t("explain.importanceAlt")}
               />
             </div>
@@ -106,12 +197,18 @@ export default function Explain() {
           {beeswarmChart && (
             <div className="chart-card">
               <img
-                src={`/static/${id}/charts/${beeswarmChart}`}
+                src={assetUrl(`/static/${id}/charts/${beeswarmChart}`)}
                 alt={t("explain.beeswarmAlt")}
               />
             </div>
           )}
         </div>
+        {(aucText || globalChartsText) && (
+          <div className="plain-explanation">
+            {aucText && <p>{aucText}</p>}
+            {globalChartsText && <p>{globalChartsText}</p>}
+          </div>
+        )}
       </section>
 
       {/* LOCAL */}
@@ -143,16 +240,20 @@ export default function Explain() {
             </label>
           </div>
 
+          <p className="plain-explanation">{outcomeText}</p>
+
           <div className="local-charts">
             {waterfallCharts[selected] && (
               <div className="chart-card waterfall-chart">
                 <img
-                  src={`/static/${id}/charts/${waterfallCharts[selected]}`}
+                  src={assetUrl(`/static/${id}/charts/${waterfallCharts[selected]}`)}
                   alt={t("explain.waterfallAlt", { index: sample_indices[selected] })}
                 />
               </div>
             )}
           </div>
+
+          {driversText && <p className="plain-explanation">{driversText}</p>}
 
           <h3>{t("explain.perFeature")}</h3>
           <table className="shap-table">
@@ -183,6 +284,7 @@ export default function Explain() {
           </table>
         </section>
       )}
-    </div>
+      </div>
+    </Layout>
   );
 }

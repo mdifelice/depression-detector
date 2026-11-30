@@ -231,7 +231,7 @@ def _run_training(dataset_id: str, metadata: dict, training_settings: dict):
             json.dump(results_summary, f, indent=2)
 
         if best:
-            save_model(best, artifact, MODELS_DIR, dataset_id)
+            save_model(best, artifact, MODELS_DIR, dataset_id, X=X)
             _append_log(dataset_id, f"Best model: {best['model_name']} (AUC={best['auc']:.4f}, F1={best['f1']:.4f})")
 
             _save_job_status(dataset_id, {

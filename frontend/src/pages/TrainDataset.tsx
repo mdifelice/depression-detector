@@ -7,6 +7,7 @@ import {
   type DatasetMetadata,
   type TrainingSettings,
 } from "../api";
+import Layout from "../components/Layout";
 
 const SCALING_TYPES = ["standard", "minmax", "robust"];
 
@@ -136,18 +137,18 @@ export default function TrainDataset() {
     }
   };
 
-  if (!metadata || !settings) return <p>{t("common.loading")}</p>;
+  if (!metadata || !settings)
+    return (
+      <Layout>
+        <p>{t("common.loading")}</p>
+      </Layout>
+    );
 
   return (
-    <div className="configure-dataset">
-      <header className="sticky-header">
-        <h1>{t("train.title", { filename: metadata.filename })}</h1>
-        <button onClick={() => navigate("/dashboard")}>{t("common.back")}</button>
-      </header>
-
-      <div className="table-scroll-container">
+    <Layout subtitle={t("train.title", { filename: metadata.name || metadata.filename })}>
+      <div className="configure-dataset">
+        <div className="table-scroll-container">
         <section>
-          <h2>{t("train.generalSettings")}</h2>
         <div className="form-grid">
           <label>
             <span>{t("train.scalingType")}</span>
@@ -434,6 +435,7 @@ export default function TrainDataset() {
           </button>
         </div>
       </section>
-    </div>
+      </div>
+    </Layout>
   );
 }

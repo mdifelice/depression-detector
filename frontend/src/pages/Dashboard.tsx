@@ -2,15 +2,22 @@ import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { datasetsApi, type DatasetInfo } from "../api";
-import { useAuth } from "../contexts/AuthContext";
+import Layout from "../components/Layout";
+import RichTextEditor from "../components/RichTextEditor";
+import { htmlToText } from "../utils/sanitizeHtml";
 
 export default function Dashboard() {
-  const { user, logout } = useAuth();
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [datasets, setDatasets] = useState<DatasetInfo[]>([]);
   const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [editing, setEditing] = useState<DatasetInfo | null>(null);
+  const [editName, setEditName] = useState("");
+  const [editDescription, setEditDescription] = useState("");
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState("");
 
   useEffect(() => {
     loadDatasets();
@@ -43,22 +50,42 @@ export default function Dashboard() {
     await loadDatasets();
   };
 
-  return (
-    <div className="dashboard">
-      <header>
-        <div className="brand">
-          <img src="/gemis.png" alt="Gemis" className="gemis-logo" />
-          <h1>{t("dashboard.title")}</h1>
-        </div>
-        <div className="user-info">
-          <button onClick={() => navigate("/trained-models")}>{t("dashboard.models")}</button>
-          {user?.picture && <img src={user.picture} alt="" className="avatar" />}
-          <span>{user?.name}</span>
-          <button onClick={logout}>{t("dashboard.logout")}</button>
-        </div>
-      </header>
+  const openEdit = (dataset: DatasetInfo) => {
+    setEditing(dataset);
+    setEditName(dataset.name || dataset.filename);
+    setEditDescription(dataset.description || "");
+    setEditError("");
+  };
 
-      <main>
+  const closeEdit = () => {
+    if (savingEdit) return;
+    setEditing(null);
+    setEditError("");
+  };
+
+  const handleSaveEdit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editing) return;
+    setSavingEdit(true);
+    setEditError("");
+    try {
+      await datasetsApi.update(editing.id, {
+        name: editName.trim() || null,
+        description: htmlToText(editDescription) ? editDescription : null,
+      });
+      setEditing(null);
+      await loadDatasets();
+    } catch (err) {
+      console.error("Update failed", err);
+      setEditError(t("dashboard.editFailed"));
+    } finally {
+      setSavingEdit(false);
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="dashboard">
         <div className="actions">
           <input
             ref={fileInputRef}
@@ -82,7 +109,7 @@ export default function Dashboard() {
             <table>
               <thead>
                 <tr>
-                  <th>{t("dashboard.filename")}</th>
+                  <th>{t("dashboard.dataset")}</th>
                   <th>{t("dashboard.uploaded")}</th>
                   <th className="actions-header">{t("common.actions")}</th>
                 </tr>
@@ -90,10 +117,28 @@ export default function Dashboard() {
               <tbody>
                 {datasets.map((ds) => (
                   <tr key={ds.id}>
-                    <td>{ds.filename}</td>
+                    <td>
+                      <div className="dataset-name">
+                        {ds.name || ds.filename}
+                      </div>
+                      {ds.name && ds.name !== ds.filename && (
+                        <div className="dataset-filename">{ds.filename}</div>
+                      )}
+                      {ds.description && (
+                        <div
+                          className="dataset-description-preview"
+                          title={htmlToText(ds.description)}
+                        >
+                          {htmlToText(ds.description)}
+                        </div>
+                      )}
+                    </td>
                     <td>{new Date(ds.uploaded_at).toLocaleString()}</td>
                     <td>
                       <div className="actions-row">
+                        <button onClick={() => openEdit(ds)}>
+                          {t("dashboard.edit")}
+                        </button>
                         <button onClick={() => navigate(`/configure/${ds.id}`)}>
                           {t("dashboard.configure")}
                         </button>
@@ -111,6 +156,13 @@ export default function Dashboard() {
                         >
                           {t("dashboard.results")}
                         </button>
+                        <button
+                          onClick={() => navigate(`/predict/${ds.id}`)}
+                          disabled={!ds.trained}
+                          title={ds.trained ? "" : t("dashboard.trainHint")}
+                        >
+                          {t("dashboard.predict")}
+                        </button>
                         <button onClick={() => handleDelete(ds.id)}>
                           {t("common.delete")}
                         </button>
@@ -122,7 +174,48 @@ export default function Dashboard() {
             </table>
           )}
         </div>
-      </main>
-    </div>
+      </div>
+
+      {editing && (
+        <div className="modal-overlay" onClick={closeEdit}>
+          <div
+            className="modal dataset-edit-modal"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <form onSubmit={handleSaveEdit}>
+              <h2>{t("dashboard.editTitle")}</h2>
+              <label>
+                <span>{t("dashboard.name")}</span>
+                <input
+                  type="text"
+                  value={editName}
+                  onChange={(e) => setEditName(e.target.value)}
+                  placeholder={t("dashboard.namePlaceholder")}
+                  maxLength={200}
+                  autoFocus
+                />
+              </label>
+              <label>
+                <span>{t("dashboard.description")}</span>
+                <RichTextEditor
+                  value={editDescription}
+                  onChange={setEditDescription}
+                  placeholder={t("dashboard.descriptionPlaceholder")}
+                />
+              </label>
+              {editError && <p className="error-text">{editError}</p>}
+              <div className="modal-actions">
+                <button type="button" onClick={closeEdit} disabled={savingEdit}>
+                  {t("common.cancel")}
+                </button>
+                <button type="submit" disabled={savingEdit}>
+                  {savingEdit ? t("common.saving") : t("common.save")}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+    </Layout>
   );
 }

@@ -26,10 +26,22 @@ header {
   border-bottom: 1px solid #eee;
 }
 
+.header-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
 .app-layout {
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+}
+
+.app-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
 }
 
 .app-layout > :last-child {
@@ -46,18 +58,81 @@ header {
 }
 
 .brand {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1rem;
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
 }
 
 .brand h1 {
   margin: 0;
 }
 
+.app-header {
+  display: block;
+  margin-bottom: 2rem;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.header-topbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.header-divider {
+  border-top: 1px solid #eee;
+  margin: 0.75rem 0 0.5rem;
+}
+
+.app-title {
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.app-title-line2 {
+  display: block;
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: #888;
+}
+
+.page-subtitle {
+  margin-top: 0.25rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #444;
+}
+
 .gemis-logo {
-  height: 40px;
+  height: 48px;
   width: auto;
+  max-width: 210px;
+  object-fit: contain;
+}
+
+@media (max-width: 700px) {
+  .gemis-logo {
+    height: 36px;
+  }
+
+  .app-title {
+    font-size: 1.25rem;
+  }
+
+  .page-subtitle {
+    font-size: 1.05rem;
+  }
 }
 
 .topbar {
@@ -84,7 +159,7 @@ header {
 }
 
 .login-logo {
-  height: 64px;
+  height: 80px;
   margin-bottom: 0.5rem;
 }
 
@@ -226,6 +301,12 @@ section h2 {
   word-break: break-word;
 }
 
+.field-invalid > select,
+.field-invalid > input {
+  border-color: #dc3545;
+  box-shadow: 0 0 0 1px #dc3545;
+}
+
 .form-grid select,
 .form-grid input[type="number"] {
   padding: 0.4rem 0.6rem;
@@ -305,6 +386,127 @@ code {
   border-radius: 4px;
   resize: vertical;
   width: 100%;
+}
+
+.modal input[type="text"] {
+  font-size: 0.9rem;
+  padding: 0.5rem;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  width: 100%;
+}
+
+.dataset-edit-modal {
+  max-width: 720px;
+}
+
+.rich-text-editor {
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.rich-text-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  padding: 0.35rem;
+  border-bottom: 1px solid #e5e5e5;
+  background: #f8f9fa;
+}
+
+.rich-text-toolbar button {
+  min-width: 2rem;
+  height: 1.9rem;
+  padding: 0 0.45rem;
+  font-size: 0.9rem;
+  line-height: 1;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  background: #fff;
+  color: #213547;
+  cursor: pointer;
+}
+
+.rich-text-toolbar button:hover {
+  background: #eef1f5;
+}
+
+.rich-text-content {
+  min-height: 8rem;
+  max-height: 45vh;
+  overflow-y: auto;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  outline: none;
+}
+
+.rich-text-content:empty::before {
+  content: attr(data-placeholder);
+  color: #999;
+  pointer-events: none;
+}
+
+.rich-text-content p {
+  margin: 0 0 0.5rem;
+}
+
+.rich-text-content ul,
+.rich-text-content ol {
+  margin: 0 0 0.5rem 1.4rem;
+}
+
+.dataset-name {
+  font-weight: 600;
+}
+
+.dataset-filename {
+  font-size: 0.78rem;
+  color: #777;
+  word-break: break-all;
+}
+
+.dataset-description-preview {
+  margin-top: 0.15rem;
+  max-width: 34rem;
+  font-size: 0.78rem;
+  color: #666;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dataset-description {
+  margin: 1rem 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid #eee;
+  border-radius: 8px;
+  background: #f8f9fa;
+}
+
+.dataset-description h2 {
+  font-size: 1rem;
+  margin-bottom: 0.4rem;
+}
+
+.dataset-description-body {
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.dataset-description-body p {
+  margin: 0 0 0.5rem;
+}
+
+.dataset-description-body ul,
+.dataset-description-body ol {
+  margin: 0 0 0.5rem 1.4rem;
+}
+
+.dataset-description-body a {
+  color: #0b5ed7;
 }
 
 .modal-actions {
@@ -407,6 +609,7 @@ code {
 
 td .actions-row {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   justify-content: flex-end;
 }
@@ -704,7 +907,8 @@ select, input {
 .configure-dataset {
   display: flex;
   flex-direction: column;
-  height: 100vh;
+  flex: 1;
+  min-height: 0;
 }
 
 .configure-dataset .sticky-header {
@@ -868,6 +1072,83 @@ select, input {
   padding-bottom: 1rem;
   border-bottom: 1px solid #eee;
   margin-bottom: 1.5rem;
+}
+
+.explain-metrics {
+  margin-bottom: 2rem;
+}
+
+.explain-metrics h2 {
+  font-size: 1.1rem;
+  margin-bottom: 0.75rem;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 1rem;
+}
+
+.metric-card {
+  background: #f8f9fc;
+  border: 1px solid #e6e9f0;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.metric-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #6b7280;
+}
+
+.metric-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #2f5d8a;
+}
+
+.metric-explain {
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #4b5563;
+  margin: 0.25rem 0 0;
+}
+
+.plain-explanation {
+  background: #f4f7fb;
+  border-left: 3px solid #7aa7c7;
+  border-radius: 4px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: #374151;
+  margin: 1rem 0;
+}
+
+.plain-explanation p {
+  margin: 0.4rem 0;
+}
+
+.record-top-influences {
+  margin-top: 1rem;
+}
+
+.record-top-influences h3 {
+  font-size: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.share-pct {
+  font-size: 0.78rem;
+  color: #6b7280;
+  margin-left: 0.4rem;
+  white-space: nowrap;
 }
 
 .explanation-global h2,

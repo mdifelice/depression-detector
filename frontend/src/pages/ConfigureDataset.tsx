@@ -10,9 +10,11 @@ import {
 } from "../api";
 import SortableList from "../components/SortableList";
 import MultiSelect from "../components/MultiSelect";
+import Layout from "../components/Layout";
+import { sanitizeHtml } from "../utils/sanitizeHtml";
 
 const DEFAULT_MAX_SORTABLE_VALUES = 25;
-const MAX_TARGET_VALUES = 25;
+const MAX_TARGET_VALUES = 100;
 
 type CategoricalMode = "none" | "categorical" | "sortable";
 
@@ -228,20 +230,32 @@ export default function ConfigureDataset() {
     }
   };
 
-  if (!metadata || !columns) return <p>{t("common.loading")}</p>;
+  if (!metadata || !columns)
+    return (
+      <Layout>
+        <p>{t("common.loading")}</p>
+      </Layout>
+    );
 
   return (
-    <div className="configure-dataset">
-      <header className="sticky-header">
-        <h1>{t("configure.title", { filename: metadata.filename })}</h1>
-        <button onClick={() => navigate("/dashboard")}>{t("common.back")}</button>
-      </header>
-
-      <section>
-        <h2>{t("configure.datasetInfo")}</h2>
+    <Layout subtitle={t("configure.title", { filename: metadata.name || metadata.filename })}>
+      <div className="configure-dataset">
+        <section>
         <p>{t("configure.rows", { count: columns.row_count })}</p>
         <p>{t("configure.columns", { count: columns.columns.length })}</p>
       </section>
+
+      {metadata.description && (
+        <section className="dataset-description">
+          <h2>{t("configure.description")}</h2>
+          <div
+            className="dataset-description-body"
+            dangerouslySetInnerHTML={{
+              __html: sanitizeHtml(metadata.description),
+            }}
+          />
+        </section>
+      )}
 
       <div className="table-scroll-container">
         <table>
@@ -428,6 +442,7 @@ export default function ConfigureDataset() {
           {saving ? t("common.saving") : t("configure.save")}
         </button>
       </section>
-    </div>
+      </div>
+    </Layout>
   );
 }

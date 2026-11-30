@@ -17,6 +17,8 @@ class CategoricalColumnConfig(BaseModel):
 class DatasetMetadata(BaseModel):
     id: str
     filename: str
+    name: Optional[str] = None
+    description: Optional[str] = None
     ignore_columns: list[str] = []
     nullable_columns: list[str] = []
     target_column: Optional[str] = None
@@ -28,6 +30,8 @@ class DatasetMetadata(BaseModel):
 
 
 class DatasetMetadataUpdate(BaseModel):
+    name: Optional[str] = None
+    description: Optional[str] = None
     ignore_columns: Optional[list[str]] = None
     nullable_columns: Optional[list[str]] = None
     target_column: Optional[str] = None
@@ -39,6 +43,8 @@ class DatasetMetadataUpdate(BaseModel):
 class DatasetInfo(BaseModel):
     id: str
     filename: str
+    name: Optional[str] = None
+    description: Optional[str] = None
     uploaded_at: str
     uploaded_by: str
     configured: bool = False
@@ -160,6 +166,16 @@ class PredictionResponse(BaseModel):
     prediction: int
     probability: Optional[float] = None
     label: str
+
+
+class RecordExplanationResponse(BaseModel):
+    charts: list[str]
+    base_value: float
+    shap_values: list[list[float]]
+    feature_values: list[list[float]]
+    feature_names: list[str]
+    predicted_label: int
+    probability: Optional[float] = None
 
 
 class ColumnValuesResponse(BaseModel):

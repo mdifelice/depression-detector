@@ -1,9 +1,19 @@
 import axios from "axios";
 
+const API_BASE = import.meta.env.VITE_API_URL || "";
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "",
+  baseURL: API_BASE,
   withCredentials: true,
 });
+
+export function assetUrl(path: string): string {
+  if (!path) return path;
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
+  const base = API_BASE.replace(/\/$/, "");
+  const suffix = path.startsWith("/") ? path : `/${path}`;
+  return `${base}${suffix}`;
+}
 
 export interface User {
   email: string;
@@ -14,6 +24,8 @@ export interface User {
 export interface DatasetInfo {
   id: string;
   filename: string;
+  name: string | null;
+  description: string | null;
   uploaded_at: string;
   uploaded_by: string;
   configured: boolean;
@@ -28,6 +40,8 @@ export interface CategoricalColumnConfig {
 export interface DatasetMetadata {
   id: string;
   filename: string;
+  name: string | null;
+  description: string | null;
   ignore_columns: string[];
   nullable_columns: string[];
   target_column: string | null;
@@ -39,6 +53,8 @@ export interface DatasetMetadata {
 }
 
 export interface DatasetMetadataUpdate {
+  name?: string | null;
+  description?: string | null;
   ignore_columns?: string[];
   nullable_columns?: string[];
   target_column?: string | null;
@@ -151,6 +167,16 @@ export interface PredictionResponse {
   label: string;
 }
 
+export interface RecordExplanation {
+  charts: string[];
+  base_value: number;
+  shap_values: number[][];
+  feature_values: number[][];
+  feature_names: string[];
+  predicted_label: number;
+  probability: number | null;
+}
+
 export interface ExplanationData {
   feature_names: string[];
   base_value: number;
@@ -240,6 +266,9 @@ export const modelsApi = {
 
   predict: (id: string, values: Record<string, string>) =>
     api.post<PredictionResponse>(`/models/${id}/predict`, { values }),
+
+  explainRecord: (id: string, values: Record<string, string>) =>
+    api.post<RecordExplanation>(`/models/${id}/explain-record`, { values }),
 
   getExplanation: (id: string) =>
     api.get<ExplanationData>(`/models/${id}/explanation`),

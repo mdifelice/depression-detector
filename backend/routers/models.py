@@ -1,5 +1,6 @@
 import json
 import os
+import uuid
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -14,10 +15,11 @@ from models import (
     DatasetMetadata,
     PredictionRequest,
     PredictionResponse,
+    RecordExplanationResponse,
     SavedModelInfo,
     SampleRowsResponse,
 )
-from training.explain import SHAP_DATA_FILENAME
+from training.explain import SHAP_DATA_FILENAME, explain_record_charts
 
 router = APIRouter(prefix="/models", tags=["models"])
 
@@ -324,6 +326,33 @@ async def predict(dataset_id: str, request: Request, payload: PredictionRequest)
     _log_prediction(dataset_id, payload.values, result)
 
     return PredictionResponse(**result)
+
+
+@router.post("/{dataset_id}/explain-record", response_model=RecordExplanationResponse)
+async def explain_record(dataset_id: str, request: Request, payload: PredictionRequest):
+    get_current_user(request)
+    metadata = _load_metadata(dataset_id)
+    model_data = _get_model_data(dataset_id)
+
+    scaled_df = _encode_input(payload.values, model_data, metadata)
+    scaler = model_data.get("scaler")
+    if scaler is not None:
+        scaled_df = pd.DataFrame(scaler.transform(scaled_df), columns=scaled_df.columns)
+
+    raw_background = model_data.get("explain_background")
+    background = None
+    if raw_background is not None:
+        background = pd.DataFrame(raw_background, columns=model_data["feature_names"])
+
+    output_dir = str(DATA_DIR / dataset_id / "charts")
+    prefix = f"record_{uuid.uuid4().hex[:8]}"
+    result = explain_record_charts(
+        model_data["model"], scaled_df, background, output_dir, prefix
+    )
+    if not result["charts"]:
+        raise HTTPException(status_code=400, detail=result.get("error") or "Explanation could not be generated")
+    _log_prediction(dataset_id, payload.values, {"prediction": result["predicted_label"], "probability": result["probability"], "label": ""})
+    return RecordExplanationResponse(**result)
 
 
 @router.get("/{dataset_id}/prediction-logs")

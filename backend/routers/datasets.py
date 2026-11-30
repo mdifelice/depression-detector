@@ -92,6 +92,7 @@ async def upload_dataset(
     metadata = DatasetMetadata(
         id=dataset_id,
         filename=file.filename,
+        name=Path(file.filename).stem,
         uploaded_at=datetime.now(timezone.utc).isoformat(),
         uploaded_by=user.email,
     )
@@ -101,6 +102,8 @@ async def upload_dataset(
     return DatasetInfo(
         id=metadata.id,
         filename=metadata.filename,
+        name=metadata.name,
+        description=metadata.description,
         uploaded_at=metadata.uploaded_at,
         uploaded_by=metadata.uploaded_by,
     )
@@ -123,6 +126,8 @@ async def list_datasets(request: Request):
             datasets.append(DatasetInfo(
                 id=meta.id,
                 filename=meta.filename,
+                name=meta.name,
+                description=meta.description,
                 uploaded_at=meta.uploaded_at,
                 uploaded_by=meta.uploaded_by,
                 configured=configured,
@@ -203,6 +208,8 @@ async def update_dataset(dataset_id: str, update: DatasetMetadataUpdate, request
 
     update_data = update.model_dump(exclude_unset=True)
     for field, value in update_data.items():
+        if field in ("name", "description") and isinstance(value, str):
+            value = value.strip() or None
         setattr(metadata, field, value)
 
     _save_metadata(metadata)

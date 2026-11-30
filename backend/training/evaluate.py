@@ -357,8 +357,14 @@ def select_best_model(results: list[dict]) -> dict | None:
     return max(valid, key=lambda r: r["auc"])
 
 
-def save_model(best: dict, artifact: dict, models_dir: str, dataset_id: str):
+def save_model(best: dict, artifact: dict, models_dir: str, dataset_id: str, X: pd.DataFrame | None = None):
     os.makedirs(models_dir, exist_ok=True)
+
+    explain_background = None
+    if isinstance(X, pd.DataFrame) and len(X) > 0:
+        n = min(50, len(X))
+        idx = np.random.default_rng(123).choice(len(X), size=n, replace=False)
+        explain_background = X.to_numpy()[idx]
 
     model_data = {
         "model": best["model_object"],
@@ -368,6 +374,7 @@ def save_model(best: dict, artifact: dict, models_dir: str, dataset_id: str):
         "ohe_columns": artifact["ohe_columns"],
         "datetime_columns": artifact["datetime_columns"],
         "target_column": artifact["target_column"],
+        "explain_background": explain_background,
         "model_name": best["model_name"],
         "metrics": {
             "f1": best["f1"],

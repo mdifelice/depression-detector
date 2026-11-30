@@ -1,7 +1,8 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { datasetsApi, type JobStatus, type ModelResult } from "../api";
+import { datasetsApi, assetUrl, type JobStatus, type ModelResult } from "../api";
+import Layout from "../components/Layout";
 
 export default function TrainingProgress() {
   const { id } = useParams<{ id: string }>();
@@ -52,14 +53,8 @@ export default function TrainingProgress() {
   const showResults = status?.status === "completed";
 
   return (
-    <div className="training-progress">
-      <header>
-        <h1>{t("results.title")}</h1>
-        <div>
-          <button onClick={() => navigate("/dashboard")}>{t("common.back")}</button>
-        </div>
-      </header>
-
+    <Layout subtitle={t("results.title")}>
+      <div className="training-progress">
       {status && (
         <section className="status-section">
           <div className="status-row">
@@ -81,7 +76,6 @@ export default function TrainingProgress() {
       {showResults && results && (
         <>
           <section>
-            <h2>{t("results.results")}</h2>
             <table>
               <thead>
                 <tr>
@@ -129,7 +123,7 @@ export default function TrainingProgress() {
                 {charts.map((chart) => (
                   <div key={chart} className="chart-card">
                     <img
-                      src={chart}
+                      src={assetUrl(chart)}
                       alt={chart}
                       loading="lazy"
                     />
@@ -159,6 +153,7 @@ export default function TrainingProgress() {
         <h2>{t("results.logs")}</h2>
         <pre className="log-viewer">{logs.join("\n") || t("results.noLogs")}</pre>
       </section>
-    </div>
+      </div>
+    </Layout>
   );
 }

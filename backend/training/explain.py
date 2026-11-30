@@ -224,3 +224,94 @@ def _proba_positive(model, X: pd.DataFrame) -> list[float | None]:
         return [None] * len(X)
     except Exception:
         return [None] * len(X)
+
+
+def _build_record_explainer(model, background: pd.DataFrame | None):
+    if background is not None and len(background) > 0:
+        return _build_explainer(model, background)
+    if _is_tree_model(model):
+        return shap.TreeExplainer(model)
+    raise ValueError("No explanation background available; retrain to enable per-record explanations")
+
+
+def explain_record_charts(
+    model,
+    record: pd.DataFrame,
+    background: pd.DataFrame | None,
+    output_dir: str,
+    chart_prefix: str,
+) -> dict:
+    """Compute SHAP charts for a single 1-row (scaled) feature frame.
+
+    Returns a dict with "charts" (list of PNG filenames), shap values, feature
+    values, base value and the label/probability for the record, or
+    {"charts": [], "error": msg} when SHAP cannot be computed.
+    """
+    os.makedirs(output_dir, exist_ok=True)
+    if len(record) == 0:
+        return {"charts": [], "error": "No record to explain"}
+
+    try:
+        explainer = _build_record_explainer(model, background)
+        explanation = explainer(record)
+        values = np.asarray(explanation.values)
+        if values.ndim == 3:
+            values = values[:, :, 1]
+        base_values = float(np.asarray(explanation.base_values).reshape(-1)[0])
+
+        full_names = list(record.columns)
+        plot_names = _truncate_labels(full_names)
+        charts = []
+
+        try:
+            path = os.path.join(output_dir, f"{chart_prefix}_waterfall.png")
+            _save_plot(
+                lambda: shap.plots.waterfall(
+                    shap.Explanation(
+                        values=values[0],
+                        base_values=base_values,
+                        data=record.iloc[0].to_numpy(),
+                        feature_names=plot_names,
+                    ),
+                    show=False,
+                ),
+                path,
+            )
+            charts.append(os.path.basename(path))
+        except Exception as e:
+            logger.warning(f"Record waterfall chart failed: {e}")
+
+        try:
+            path = os.path.join(output_dir, f"{chart_prefix}_bar.png")
+            _save_plot(
+                lambda: shap.plots.bar(
+                    shap.Explanation(
+                        values=np.abs(values[0]),
+                        base_values=base_values,
+                        data=record.iloc[0].to_numpy(),
+                        feature_names=plot_names,
+                    ),
+                    show=False,
+                ),
+                path,
+            )
+            charts.append(os.path.basename(path))
+        except Exception as e:
+            logger.warning(f"Record bar chart failed: {e}")
+
+        if not charts:
+            return {"charts": [], "error": "No SHAP charts could be generated"}
+
+        return {
+            "charts": charts,
+            "base_value": base_values,
+            "shap_values": values.tolist(),
+            "feature_values": record.to_numpy().tolist(),
+            "feature_names": full_names,
+            "predicted_label": int(model.predict(record)[0]),
+            "probability": _proba_positive(model, record)[0],
+        }
+
+    except Exception as e:
+        logger.warning(f"Record SHAP explanation failed: {e}")
+        return {"charts": [], "error": str(e)}
