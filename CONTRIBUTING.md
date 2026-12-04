@@ -28,6 +28,7 @@ Agents never push. The human reviewer merges after CI passes.
 - [ ] Scope is limited to one concern.
 - [ ] Verification commands pass locally.
 - [ ] Both languages updated when text changed.
+- [ ] If user-visible functionality, flow, or branding changed, update `docs/depression-detector-brochure-es.pdf` (and any other brochure versions that exist).
 - [ ] `reviewer` findings resolved.
 - [ ] CI is green.
 

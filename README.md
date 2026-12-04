@@ -1,4 +1,4 @@
-# Depression Detector
+# Sistema de apoyo a la decisión clínica para el diagnóstico de depresión
 
 A web application for uploading, configuring, training, and evaluating datasets for depression detection analysis.
 

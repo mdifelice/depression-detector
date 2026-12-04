@@ -26,6 +26,7 @@ Use `/verify` in OpenCode to run the standard suite.
 - Backend static assets must go through `assetUrl()` from `frontend/src/api.ts`.
 - All authenticated pages use the shared `Layout`; pages pass `subtitle` and `actions` instead of rendering their own `<header>`.
 - Dataset configuration is persisted in `DATA_DIR/{id}.metadata.json`; keep existing fields when adding new ones.
+- When user-visible functionality, flow, or branding changes, update `README.md` and `docs/depression-detector-brochure-es.pdf` (and any other brochure versions that exist).
 - Do not commit `.env`, `data/`, `models/`, `frontend/dist/` or `__pycache__/`.
 
 ## Workflow
