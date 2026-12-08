@@ -8,7 +8,9 @@
     "model": "Model",
     "status": "Status",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "home": "Home",
+    "noMoreRows": "No more rows"
   },
   "footer": {
     "builtBy": "Built by Gemis - 2026",
@@ -32,7 +34,40 @@
   },
   "login": {
     "title": "Depression Detector",
-    "subtitle": "Sign in with your Google account to continue."
+    "subtitle": "Sign in with your Google account to continue.",
+    "notAuthorized": "Your account is not authorized. Contact an administrator.",
+    "failed": "Login failed. Please try again.",
+    "devTitle": "Development login",
+    "devAs": "Log in as {{role}} ({{email}})"
+  },
+  "hub": {
+    "welcome": "Welcome, {{name}}",
+    "datasets": "Datasets",
+    "datasetsDesc": "Upload, configure and train datasets",
+    "models": "Models",
+    "modelsDesc": "Trained models, predictions and explanations",
+    "users": "Users & roles",
+    "usersDesc": "Create and remove users, assign roles"
+  },
+  "users": {
+    "email": "Email",
+    "name": "Name",
+    "nameOptional": "Name (optional)",
+    "role": "Role",
+    "lastLogin": "Last login",
+    "never": "Never",
+    "you": "you",
+    "add": "Add user",
+    "activate": "Activate",
+    "deactivate": "Deactivate",
+    "deleteConfirm": "Delete {{email}}? They will no longer be able to log in.",
+    "loadError": "Could not load the users.",
+    "genericError": "Something went wrong. Please try again.",
+    "empty": "No users yet."
+  },
+  "roles": {
+    "admin": "Admin",
+    "doctor": "Doctor"
   },
   "dashboard": {
     "title": "Depression Detector",
@@ -52,7 +87,7 @@
     "deleteConfirm": "Are you sure you want to delete this dataset?"
   },
   "configure": {
-    "title": "Configure: {{filename}}",
+    "title": "Configure dataset",
     "datasetInfo": "Dataset Info",
     "rows_one": "Row: {{count}}",
     "rows_other": "Rows: {{count}}",
@@ -86,7 +121,7 @@
     "save": "Save Configuration"
   },
   "train": {
-    "title": "Train: {{filename}}",
+    "title": "Training settings",
     "generalSettings": "General Settings",
     "scalingType": "Scaling Type",
     "randomSeed": "Random Seed",
@@ -162,6 +197,7 @@
     "result": "Prediction Result",
     "positive": "Positive",
     "negative": "Negative",
+    "whatItMeans": "What does it mean?",
     "tipBadgePositive": "According to the model, there is a {{value}}% chance that this person has depression. This is a statistical estimate to support clinical decisions, not a diagnosis.",
     "tipBadgeNegative": "According to the model, there is a {{value}}% chance that this person does NOT have depression (only a {{positive}}% chance that they do). This is a statistical estimate to support clinical decisions, not a diagnosis.",
     "tipBadgeNoProba": "Model result for this case. This model does not provide a probability. It is an estimate to support clinical decisions, not a diagnosis.",

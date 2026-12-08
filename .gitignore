@@ -1,20 +1,49 @@
-.DS_Store
-*.swp
-bin/
-charts/
-logs/
-lib/
-data/
-models/
-node_modules/
-__pycache__/
-*.pyc
+# --- Secrets / environment (only the *.example templates are committed)
 .env
 .env.*
 !.env.*.example
+
+# --- App data: uploaded datasets, training outputs, trained models
+data/
+models/
+
+# --- Python
+__pycache__/
+*.pyc
 .venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# --- Local databases and logs
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# --- Node / frontend build
+node_modules/
 frontend/dist/
 frontend/build/
-*.egg-info/
+
+# --- Leftovers from a virtualenv at the repo root (anchored so that folders
+#     with these names inside the source tree are still committed)
+/bin/
+/lib/
+/charts/
+/logs/
+
+# --- Editors / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# --- Local tooling and personal notes
 .aider.*
+.claude/settings.local.json
+CLAUDE.md
 docker-commands.txt

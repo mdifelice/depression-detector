@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { datasetsApi, type JobStatus, type ModelResult } from "../api";
+import PageHeader from "../components/PageHeader";
 
 export default function TrainingProgress() {
   const { id } = useParams<{ id: string }>();
@@ -13,6 +14,12 @@ export default function TrainingProgress() {
   const [results, setResults] = useState<ModelResult[] | null>(null);
   const [charts, setCharts] = useState<string[]>([]);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [filename, setFilename] = useState("");
+
+  useEffect(() => {
+    if (!id) return;
+    datasetsApi.get(id).then((res) => setFilename(res.data.filename)).catch(() => {});
+  }, [id]);
 
   useEffect(() => {
     const loadData = async () => {
@@ -53,12 +60,16 @@ export default function TrainingProgress() {
 
   return (
     <div className="training-progress">
-      <header>
-        <h1>{t("results.title")}</h1>
-        <div>
-          <button onClick={() => navigate("/dashboard")}>{t("common.back")}</button>
-        </div>
-      </header>
+      <PageHeader
+        title={t("results.title")}
+        subtitle={filename || undefined}
+        crumbs={[
+          { label: t("hub.datasets"), to: "/manage/datasets" },
+          { label: filename || "…" },
+          { label: t("dashboard.results") },
+        ]}
+        back="/manage/datasets"
+      />
 
       {status && (
         <section className="status-section">

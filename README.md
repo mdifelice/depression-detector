@@ -72,22 +72,33 @@ Run the dev server:
 npm run dev
 ```
 
-### 4. Whitelist Management
+### 4. Users and Roles
 
-Only whitelisted emails can log in. Use the CLI:
+Users are stored in MySQL and only existing, active users can log in (with Google).
+Roles and permissions are managed with [Casbin](https://casbin.org) (policies in the `casbin_rule` table):
+
+| Role | Can |
+|------|-----|
+| `admin` | Everything: datasets, training, results, SHAP explanations, prediction logs, delete models, manage users |
+| `doctor` | List trained models and predict for a patient (form, sample rows, LIME/Anchor of the prediction) |
+
+The backend runs the database migrations (Alembic) on startup. Manage users with the CLI:
 
 ```bash
 cd backend
-
-# Add an email
-python cli.py add user@example.com
-
-# Remove an email
-python cli.py remove user@example.com
-
-# List all whitelisted emails
+python cli.py add someone@gmail.com --role admin   # or --role doctor
+python cli.py set-role someone@gmail.com doctor
+python cli.py deactivate someone@gmail.com         # / activate
+python cli.py remove someone@gmail.com
 python cli.py list
+python cli.py roles                                # roles and their permissions
 ```
+
+The first admin has to be created with the CLI. Admins can also use the `/users` API.
+
+**Development:** with `DEV_LOGIN=true` (set in `.env.dev`), the backend creates two sample users,
+`admin@example.com` (admin) and `doctor@example.com` (doctor), and the login page shows
+"Log in as" buttons for them, so no Google account is needed. Never enable it in production.
 
 ## Explainability
 
@@ -137,7 +148,7 @@ ports:
   - "3000:80"   # access at http://localhost:3000
 ```
 
-Data and trained models are persisted in Docker volumes (`app-data`, `app-models`).
+Data and trained models are persisted in Docker volumes (`app-data`, `app-models`), the MySQL database in `db-data`.
 
 ### Environment Variables
 
@@ -149,15 +160,25 @@ Data and trained models are persisted in Docker volumes (`app-data`, `app-models
 | `SECRET_KEY` | Session encryption key | `change-me-in-production` |
 | `FRONTEND_URL` | Frontend base URL for redirects | `http://localhost` |
 | `ALLOWED_ORIGINS` | Comma-separated CORS origins | `http://localhost:5173` |
+| `MYSQL_HOST` | MySQL host (`db` inside Docker). Empty = database disabled | — |
+| `MYSQL_PORT` | MySQL port | `3306` |
+| `MYSQL_DATABASE` | Database name (created by the mysql container on first start) | — |
+| `MYSQL_USER` / `MYSQL_PASSWORD` | App user (created by the mysql container on first start) | — |
+| `MYSQL_ROOT_PASSWORD` | MySQL root password (used only by the mysql container) | — |
+| `DATABASE_URL` | Full SQLAlchemy URL, overrides the `MYSQL_*` vars | — |
+| `DISABLE_AUTH` | Skip login entirely (everyone is admin, no database needed) | `false` |
+| `DEV_LOGIN` | Dev only: sample admin/doctor users + "Log in as" buttons | `false` |
 
-### Whitelist Management
+The `db` service reads the same `backend/.env.*` file as the backend. MySQL only applies the database/user/password
+on the first start of an empty `db-data` volume. In dev the database is also exposed on `localhost:3306`.
 
-After deployment, manage whitelisted emails from inside the backend container:
+### User Management
+
+After deployment, create the first admin from inside the backend container:
 
 ```bash
-docker compose exec backend python cli.py add user@example.com
+docker compose exec backend python cli.py add you@gmail.com --role admin
 docker compose exec backend python cli.py list
-docker compose exec backend python cli.py remove user@example.com
 ```
 
 ## API Endpoints
@@ -169,8 +190,22 @@ docker compose exec backend python cli.py remove user@example.com
 | GET | `/auth/login` | Google OAuth login (redirect) |
 | GET | `/auth/callback` | OAuth callback |
 | POST | `/auth/login-token` | Login with Google ID token |
+| POST | `/auth/dev-login` | Dev only (`DEV_LOGIN=true`): log in as an existing user without Google |
+| GET | `/auth/config` | Available login methods (public) |
 | POST | `/auth/logout` | Logout |
-| GET | `/auth/me` | Get current user |
+| GET | `/auth/me` | Current user with `role` and `permissions` |
+
+### Users (admin only)
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/users` | List users with their role |
+| POST | `/users` | Create a user `{email, role, name?}` |
+| PATCH | `/users/{id}` | Change `role` and/or `is_active` |
+| DELETE | `/users/{id}` | Delete a user |
+| GET | `/users/roles` | Roles and their permissions |
+
+The `/datasets` endpoints are admin only. In `/models`, doctors can list, read the schema, get sample rows and predict.
 
 ### Datasets
 
@@ -203,7 +238,7 @@ docker compose exec backend python cli.py remove user@example.com
 | GET | `/models` | List saved models |
 | GET | `/models/{id}` | Get a saved model's info |
 | GET | `/models/{id}/schema` | Get prediction form schema |
-| POST | `/models/{id}/predict` | Make a prediction |
+| POST | `/models/{id}/predict` | Make a prediction (logged with the user who made it) |
 | DELETE | `/models/{id}` | Delete a saved model |
 
 Training runs as a background job supporting 17 sklearn/XGBoost classifiers, optional hyperparameter tuning (Grid/RandomizedSearchCV), cross-validation, feature engineering (datetime, one-hot, ordinal, multi-value), scaling, correlation filtering, class balancing (SMOTE/RandomUnderSampler), and best-model selection (highest AUC among models with F1 >= 0.7, else highest AUC). Charts and logs are stored per dataset under `data/{id}/`.

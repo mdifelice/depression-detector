@@ -2,10 +2,15 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { modelsApi, type SavedModelInfo } from "../api";
+import { useAuth } from "../contexts/AuthContext";
+import { PERM } from "../permissions";
+import FixedTable from "../components/FixedTable";
+import PageHeader from "../components/PageHeader";
 
 export default function SavedModels() {
   const navigate = useNavigate();
   const { t } = useTranslation();
+  const { can } = useAuth();
   const [models, setModels] = useState<SavedModelInfo[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -24,19 +29,19 @@ export default function SavedModels() {
 
   return (
     <div className="saved-models">
-      <header>
-        <h1>{t("models.title")}</h1>
-        <button onClick={() => navigate("/dashboard")}>{t("common.back")}</button>
-      </header>
+      <PageHeader
+        title={t("models.title")}
+        crumbs={[{ label: t("hub.models") }]}
+        back={can(PERM.DATASETS_MANAGE) ? "/dashboard" : undefined}
+      />
 
       <main>
-        {loading ? (
-          <p>{t("common.loading")}</p>
-        ) : models.length === 0 ? (
-          <p>{t("models.empty")}</p>
-        ) : (
-          <div className="saved-models-scroll">
-          <table>
+        <FixedTable
+          rowCount={models.length}
+          emptyText={t("models.empty")}
+          loading={loading}
+          className="saved-models-scroll"
+        >
             <thead>
               <tr>
                 <th>{t("models.dataset")}</th>
@@ -70,24 +75,27 @@ export default function SavedModels() {
                       <button onClick={() => navigate(`/predict/${m.dataset_id}`)}>
                         {t("models.predict")}
                       </button>
-                      <button
-                        onClick={() => navigate(`/explain/${m.dataset_id}`)}
-                        disabled={!m.has_explanation}
-                        title={m.has_explanation ? "" : t("models.explainHint")}
-                      >
-                        {t("models.explain")}
-                      </button>
-                      <button onClick={() => handleDelete(m.dataset_id)}>
-                        {t("common.delete")}
-                      </button>
+                      {can(PERM.MODELS_EXPLAIN) && (
+                        <button
+                          className="button-secondary"
+                          onClick={() => navigate(`/explain/${m.dataset_id}`)}
+                          disabled={!m.has_explanation}
+                          title={m.has_explanation ? "" : t("models.explainHint")}
+                        >
+                          {t("models.explain")}
+                        </button>
+                      )}
+                      {can(PERM.MODELS_DELETE) && (
+                        <button className="button-danger" onClick={() => handleDelete(m.dataset_id)}>
+                          {t("common.delete")}
+                        </button>
+                      )}
                     </div>
                   </td>
                 </tr>
               ))}
             </tbody>
-          </table>
-          </div>
-        )}
+        </FixedTable>
       </main>
     </div>
   );

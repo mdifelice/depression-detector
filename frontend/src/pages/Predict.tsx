@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import axios from "axios";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import {
   modelsApi,
@@ -10,6 +10,7 @@ import {
 } from "../api";
 import InstanceExplanation from "../components/InstanceExplanation";
 import Tooltip from "../components/Tooltip";
+import PageHeader from "../components/PageHeader";
 
 function errorDetail(err: unknown, fallback: string): string {
   if (axios.isAxiosError(err)) {
@@ -22,7 +23,6 @@ function errorDetail(err: unknown, fallback: string): string {
 export default function Predict() {
   const { id } = useParams<{ id: string }>();
   const { t, i18n } = useTranslation();
-  const navigate = useNavigate();
 
   const [fields, setFields] = useState<ModelSchemaField[]>([]);
   const [values, setValues] = useState<Record<string, string>>({});
@@ -39,6 +39,12 @@ export default function Predict() {
   const [browseLoading, setBrowseLoading] = useState(false);
   const [browseColumns, setBrowseColumns] = useState<string[]>([]);
   const [prefillingRandom, setPrefillingRandom] = useState(false);
+  const [modelInfo, setModelInfo] = useState<{ filename: string; model_name: string } | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    modelsApi.get(id).then((res) => setModelInfo(res.data)).catch(() => {});
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -149,6 +155,15 @@ export default function Predict() {
   const pct = (p: number) =>
     (p * 100).toLocaleString(i18n.language, { maximumFractionDigits: 1 });
   // probability is always P(positive); the badge shows the confidence in the predicted class.
+  // Badge built here (not from the backend's English `label`) so it follows the UI language:
+  // the predicted class and the model's confidence in it.
+  const isPositive = prediction?.prediction === 1;
+  let badgeText = "";
+  if (prediction) {
+    const cls = isPositive ? t("predict.positive") : t("predict.negative");
+    const p = prediction.probability;
+    badgeText = p == null ? cls : `${cls} (${pct(isPositive ? p : 1 - p)}%)`;
+  }
   let badgeTip = "";
   if (prediction) {
     if (prediction.probability == null) {
@@ -165,10 +180,16 @@ export default function Predict() {
 
   return (
     <div className="predict-page">
-      <header>
-        <h1>{t("predict.title")}</h1>
-        <button onClick={() => navigate("/trained-models")}>{t("common.back")}</button>
-      </header>
+      <PageHeader
+        title={t("predict.title")}
+        subtitle={modelInfo ? `${modelInfo.filename} · ${modelInfo.model_name}` : undefined}
+        crumbs={[
+          { label: t("hub.models"), to: "/trained-models" },
+          { label: modelInfo?.filename ?? "…" },
+          { label: t("models.predict") },
+        ]}
+        back="/trained-models"
+      />
 
       <main>
         <form onSubmit={handleSubmit}>
@@ -271,8 +292,8 @@ export default function Predict() {
             <h2>{t("predict.result")}</h2>
             <div className="prediction-card">
               <Tooltip content={badgeTip}>
-                <span className={`prediction-badge ${prediction.label.includes("positive") ? "badge-positive" : "badge-negative"}`}>
-                  {prediction.label.toUpperCase()}
+                <span className={`prediction-badge ${isPositive ? "badge-positive" : "badge-negative"}`}>
+                  {badgeText.toUpperCase()}
                 </span>
               </Tooltip>
               <p>
@@ -293,6 +314,10 @@ export default function Predict() {
                   </Tooltip>
                 </p>
               )}
+              <div className="prediction-meaning">
+                <h3>{t("predict.whatItMeans")}</h3>
+                <p>{badgeTip}</p>
+              </div>
             </div>
           </section>
         )}

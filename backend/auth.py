@@ -1,49 +1,46 @@
-import json
-from pathlib import Path
-from fastapi import Request, HTTPException
-from google.oauth2 import id_token
+from fastapi import HTTPException, Request
 from google.auth.transport import requests as google_requests
+from google.oauth2 import id_token
 
-from config import (
-    GOOGLE_CLIENT_ID,
-    WHITELIST_FILE,
-    SECRET_KEY,
-    DISABLE_AUTH,
-)
+from config import DISABLE_AUTH, GOOGLE_CLIENT_ID
+from db import SessionLocal, database_enabled
 from models import User
 
-
-def load_whitelist() -> list[str]:
-    if not WHITELIST_FILE.exists():
-        return []
-    with open(WHITELIST_FILE, "r") as f:
-        return json.load(f)
-
-
-def save_whitelist(emails: list[str]):
-    WHITELIST_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with open(WHITELIST_FILE, "w") as f:
-        json.dump(emails, f, indent=2)
-
-
-def is_whitelisted(email: str) -> bool:
-    return email.lower() in [e.lower() for e in load_whitelist()]
+# Used when DISABLE_AUTH=true (e.g. the single-container Render deploy, which has no
+# database). permissions.can() lets it do everything.
+DISABLED_AUTH_USER = User(id=0, email="test@localhost", name="Test User", picture="")
 
 
 def verify_google_token(token: str) -> dict:
     try:
-        idinfo = id_token.verify_oauth2_token(
-            token, google_requests.Request(), GOOGLE_CLIENT_ID
-        )
-        return idinfo
+        return id_token.verify_oauth2_token(token, google_requests.Request(), GOOGLE_CLIENT_ID)
     except Exception:
         raise HTTPException(status_code=401, detail="Invalid Google token")
 
 
 def get_current_user(request: Request) -> User:
+    """The logged-in user, reloaded from the database on every request so a role change or
+    deactivation applies immediately. Cached on request.state for the rest of the request."""
     if DISABLE_AUTH:
-        return User(email="test@localhost", name="Test User", picture="")
-    session = request.session
-    if "user" not in session:
+        return DISABLED_AUTH_USER
+    cached = getattr(request.state, "user", None)
+    if cached is not None:
+        return cached
+
+    user_id = request.session.get("user_id")
+    if user_id is None:
         raise HTTPException(status_code=401, detail="Not authenticated")
-    return User(**session["user"])
+    if not database_enabled():
+        raise HTTPException(status_code=503, detail="Database not configured")
+
+    from db_models import User as DbUser
+
+    with SessionLocal() as db:
+        db_user = db.get(DbUser, user_id)
+        if db_user is None or not db_user.is_active:
+            request.session.clear()
+            raise HTTPException(status_code=401, detail="Not authenticated")
+        user = User(id=db_user.id, email=db_user.email, name=db_user.name, picture=db_user.picture)
+
+    request.state.user = user
+    return user

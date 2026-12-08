@@ -10,6 +10,7 @@ import {
 } from "../api";
 import SortableList from "../components/SortableList";
 import MultiSelect from "../components/MultiSelect";
+import PageHeader from "../components/PageHeader";
 
 const DEFAULT_MAX_SORTABLE_VALUES = 25;
 const MAX_TARGET_VALUES = 25;
@@ -220,7 +221,7 @@ export default function ConfigureDataset() {
         categorical_columns: categoricalColumns,
         multi_value_columns: multiValueColumns,
       });
-      navigate("/dashboard");
+      navigate("/manage/datasets");
     } catch (err) {
       console.error("Save failed", err);
     } finally {
@@ -232,10 +233,17 @@ export default function ConfigureDataset() {
 
   return (
     <div className="configure-dataset">
-      <header className="sticky-header">
-        <h1>{t("configure.title", { filename: metadata.filename })}</h1>
-        <button onClick={() => navigate("/dashboard")}>{t("common.back")}</button>
-      </header>
+      <PageHeader
+        className="sticky-header"
+        title={t("configure.title")}
+        subtitle={metadata.filename}
+        crumbs={[
+          { label: t("hub.datasets"), to: "/manage/datasets" },
+          { label: metadata.filename },
+          { label: t("dashboard.configure") },
+        ]}
+        back="/manage/datasets"
+      />
 
       <section>
         <h2>{t("configure.datasetInfo")}</h2>

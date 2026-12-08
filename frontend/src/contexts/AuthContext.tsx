@@ -1,18 +1,23 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from "react";
 import { authApi, type User } from "../api";
+import { hasPermission } from "../permissions";
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
   login: (token: string) => Promise<void>;
+  devLogin: (email: string) => Promise<void>;
   logout: () => Promise<void>;
+  can: (permission: string) => boolean;
 }
 
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
   login: async () => {},
+  devLogin: async () => {},
   logout: async () => {},
+  can: () => false,
 });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -32,13 +37,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(res.data);
   };
 
+  const devLogin = async (email: string) => {
+    const res = await authApi.devLogin(email);
+    setUser(res.data);
+  };
+
   const logout = async () => {
     await authApi.logout();
     setUser(null);
   };
 
+  const can = (permission: string) => hasPermission(user, permission);
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, devLogin, logout, can }}>
       {children}
     </AuthContext.Provider>
   );

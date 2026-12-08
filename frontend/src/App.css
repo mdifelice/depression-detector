@@ -62,30 +62,187 @@ header {
 
 .topbar {
   display: flex;
-  justify-content: flex-end;
+  justify-content: space-between;
   align-items: center;
-  padding: 0.25rem 0 0.75rem;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  /* pull up over the body padding so the band starts at the top of the window */
+  margin: -2rem 0 2rem;
+  background: #f7f8fa;
+  /* extend the background and the bottom line to the full window width while the
+     content stays aligned with the page column */
+  box-shadow: 0 0 0 100vmax #f7f8fa, 0 1px 0 100vmax #e6e9ee;
+  clip-path: inset(0 -100vmax -1px);
 }
 
-.language-selector {
-  padding: 0.3rem 0.6rem;
-  border: 1px solid #ccc;
-  border-radius: 4px;
-  font-size: 0.85rem;
-  background: #fff;
-  color: #213547;
-  cursor: pointer;
-}
-
-.login-topbar {
+.topbar-home {
   display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1rem;
+  align-items: center;
+  gap: 0.9rem;
+  text-decoration: none;
+  color: inherit;
+}
+
+.topbar-logo {
+  height: 44px;
+  width: auto;
+  transition: opacity 0.15s;
+}
+
+.topbar-app {
+  padding-left: 0.9rem;
+  border-left: 1px solid #d5dae1;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #5b6675;
+  white-space: nowrap;
+}
+
+.topbar-home:hover .topbar-logo {
+  opacity: 0.8;
+}
+
+.topbar-home:hover .topbar-app {
+  color: #213547;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.topbar-sep {
+  width: 1px;
+  height: 28px;
+  background: #d5dae1;
+}
+
+.topbar-user {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.avatar-initials {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #213547;
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.topbar-user-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.topbar-user-name {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #213547;
+}
+
+.topbar-user-role {
+  font-size: 0.75rem;
+  color: #6b7685;
+}
+
+.topbar-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  background: transparent;
+  color: #213547;
+  border: 1px solid #d5dae1;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.topbar-logout:hover {
+  background: #fff;
+  border-color: #213547;
+}
+
+/* Language selector: pill with globe icon; the native <select> sits on top, invisible
+   chrome, so the whole pill is clickable and keyboard accessible */
+.language-selector {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #d5dae1;
+  border-radius: 999px;
+  background: #fff;
+  color: #5b6675;
+  font-size: 0.85rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s, background 0.15s;
+}
+
+.language-selector:hover,
+.language-selector:focus-within {
+  border-color: #213547;
+  color: #213547;
+}
+
+.language-selector:focus-within {
+  box-shadow: 0 0 0 3px rgba(33, 53, 71, 0.12);
+}
+
+/* invisible native select covering the whole pill: any click opens the list */
+.language-selector select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: none;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 1rem;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.language-selector svg {
+  flex-shrink: 0;
+}
+
+/* In the app header: borderless until hovered */
+.topbar .language-selector {
+  border-color: transparent;
+  background: transparent;
+}
+
+.topbar .language-selector:hover,
+.topbar .language-selector:focus-within {
+  background: #fff;
+  border-color: #d5dae1;
+}
+
+/* Login: top-right corner of the window */
+.login-topbar {
+  position: fixed;
+  top: 1.25rem;
+  right: 1.5rem;
+  z-index: 10;
 }
 
 .login-logo {
-  height: 64px;
-  margin-bottom: 0.5rem;
+  display: block;
+  height: 72px;
+  width: auto;
+  max-width: 100%;
+  margin: 1rem auto 2rem;
 }
 
 .user-info {
@@ -442,7 +599,25 @@ td .actions-row {
   background: #f8f9fa;
   padding: 1.5rem;
   border-radius: 8px;
-  max-width: 400px;
+  max-width: 640px;
+}
+
+.prediction-meaning {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e3e6ea;
+}
+
+.prediction-meaning h3 {
+  margin-bottom: 0.35rem;
+  font-size: 0.95rem;
+  color: #213547;
+}
+
+.prediction-meaning p {
+  font-size: 0.92rem;
+  color: #4a5563;
+  line-height: 1.5;
 }
 
 .prediction-badge {
@@ -861,15 +1036,6 @@ select, input {
   flex-direction: column;
 }
 
-.explanation header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid #eee;
-  margin-bottom: 1.5rem;
-}
-
 .explanation-global h2,
 .explanation-local h2,
 .explanation-local h3 {
@@ -1081,11 +1247,6 @@ select, input {
   max-width: 800px;
 }
 
-.saved-models-scroll {
-  overflow-x: auto;
-  max-width: 100%;
-}
-
 .saved-models-scroll table {
   width: max-content;
   min-width: 100%;
@@ -1094,6 +1255,43 @@ select, input {
 .saved-models-scroll th,
 .saved-models-scroll td {
   white-space: nowrap;
+  padding: 0.65rem 0.45rem;
+  font-size: 0.9rem;
+}
+
+.saved-models-scroll td .actions-row {
+  gap: 0.35rem;
+}
+
+.saved-models-scroll td .actions-row button {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.82rem;
+}
+
+.button-danger {
+  background: #fff;
+  color: #c0392b;
+  border: 1px solid #e3b5b0;
+}
+
+.button-danger:hover {
+  background: #fdf1f0;
+  border-color: #c0392b;
+}
+
+/* Keep the actions visible when the metrics make the table scroll sideways */
+.saved-models-scroll th:last-child,
+.saved-models-scroll td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: #fff;
+  box-shadow: -8px 0 8px -8px rgba(33, 53, 71, 0.18);
+}
+
+.saved-models-scroll thead th:last-child {
+  z-index: 3;
+  background: #f7f8fa;
 }
 
 .app-footer p {
@@ -1148,4 +1346,236 @@ select, input {
 .tooltip-anchor:focus .tooltip-bubble {
   visibility: visible;
   opacity: 1;
+}
+
+.dev-login {
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px dashed #ccc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.login-container .dev-login p {
+  margin-bottom: 0.25rem;
+  font-size: 0.85rem;
+  color: #888;
+}
+
+/* Admin home */
+.hub {
+  padding-top: 2rem;
+}
+
+.hub-heading {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.hub-heading h1 {
+  font-size: 1.8rem;
+}
+
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.hub-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 1.75rem 1.5rem;
+  text-align: left;
+  background: #fff;
+  color: #213547;
+  border: 1px solid #e3e6ea;
+  border-radius: 10px;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+.hub-card:hover {
+  background: #fff;
+  border-color: #213547;
+  box-shadow: 0 2px 10px rgba(33, 53, 71, 0.08);
+}
+
+.hub-card-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.hub-card-desc {
+  font-size: 0.85rem;
+  color: #666;
+}
+
+/* Users management */
+.user-create {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.user-create input {
+  flex: 1 1 200px;
+}
+
+.user-inactive td {
+  color: #999;
+}
+
+.muted {
+  color: #888;
+  font-size: 0.85rem;
+}
+
+.button-secondary {
+  background: #fff;
+  color: #213547;
+  border: 1px solid #ccc;
+}
+
+.button-secondary:hover {
+  background: #f3f4f6;
+}
+
+/* Fixed-height tables (FixedTable): same size in the window whatever the row count */
+.fixed-table {
+  display: flex;
+  flex-direction: column;
+  /* window minus header, page title and footer */
+  height: calc(100vh - 360px);
+  min-height: 280px;
+  overflow: auto;
+  border: 1px solid #e6e9ee;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.fixed-table table {
+  margin: 0;
+  flex: none;
+}
+
+.fixed-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f7f8fa;
+  box-shadow: inset 0 -1px 0 #e6e9ee;
+}
+
+.fixed-table-end {
+  flex: 1 0 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9aa3ae;
+  font-size: 0.85rem;
+}
+
+.fixed-table-end.is-empty {
+  font-size: 0.95rem;
+  color: #6b7685;
+}
+
+/* Page title block (PageHeader) */
+.page-header {
+  display: block;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid #eef0f3;
+}
+
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+  font-size: 0.82rem;
+  color: #8a94a3;
+}
+
+.breadcrumb a {
+  color: #5b6675;
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  color: #213547;
+  text-decoration: underline;
+}
+
+.breadcrumb-sep {
+  color: #b5bcc6;
+}
+
+.breadcrumb-current {
+  color: #213547;
+  font-weight: 500;
+}
+
+.page-header-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.page-header-title {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  min-width: 0;
+}
+
+.page-header-title h1 {
+  font-size: 1.6rem;
+  line-height: 1.2;
+}
+
+.page-header-subtitle {
+  margin-top: 0.2rem;
+  font-size: 0.9rem;
+  color: #6b7685;
+}
+
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.back-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  color: #213547;
+  border: 1px solid #d5dae1;
+}
+
+.back-button:hover {
+  background: #f3f5f8;
+  border-color: #213547;
+}
+
+/* the configure/train pages keep their header pinned; keep the stacked layout there */
+.configure-dataset .page-header.sticky-header {
+  display: block;
+  margin-bottom: 1rem;
 }

@@ -4,9 +4,42 @@ from pydantic import BaseModel
 
 
 class User(BaseModel):
+    id: int
     email: str
     name: str
     picture: str
+
+
+class CurrentUser(User):
+    """GET /auth/me: the user plus what the frontend needs to show/hide features."""
+    role: Optional[str] = None
+    permissions: list[str] = []          # "resource:action", "*:*" for admin
+
+
+class UserCreate(BaseModel):
+    email: str
+    role: str
+    name: str = ""
+
+
+class UserUpdate(BaseModel):
+    role: Optional[str] = None
+    is_active: Optional[bool] = None
+
+
+class UserOut(BaseModel):
+    id: int
+    email: str
+    name: str
+    picture: str
+    role: Optional[str] = None
+    is_active: bool
+    created_at: Optional[str] = None
+    last_login_at: Optional[str] = None
+
+
+class DevLoginRequest(BaseModel):
+    email: str
 
 
 class CategoricalColumnConfig(BaseModel):

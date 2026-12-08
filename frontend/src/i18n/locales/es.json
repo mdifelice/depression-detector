@@ -8,7 +8,9 @@
     "model": "Modelo",
     "status": "Estado",
     "cancel": "Cancelar",
-    "close": "Cerrar"
+    "close": "Cerrar",
+    "home": "Inicio",
+    "noMoreRows": "No hay más filas"
   },
   "footer": {
     "builtBy": "Hecho por Gemis - 2026",
@@ -32,7 +34,40 @@
   },
   "login": {
     "title": "Detector de Depresión",
-    "subtitle": "Inicia sesión con tu cuenta de Google para continuar."
+    "subtitle": "Inicia sesión con tu cuenta de Google para continuar.",
+    "notAuthorized": "Tu cuenta no está autorizada. Contacta con un administrador.",
+    "failed": "Error al iniciar sesión. Inténtalo de nuevo.",
+    "devTitle": "Acceso de desarrollo",
+    "devAs": "Entrar como {{role}} ({{email}})"
+  },
+  "hub": {
+    "welcome": "Hola, {{name}}",
+    "datasets": "Datasets",
+    "datasetsDesc": "Subir, configurar y entrenar datasets",
+    "models": "Modelos",
+    "modelsDesc": "Modelos entrenados, predicciones y explicaciones",
+    "users": "Usuarios y roles",
+    "usersDesc": "Crear y eliminar usuarios, asignar roles"
+  },
+  "users": {
+    "email": "Email",
+    "name": "Nombre",
+    "nameOptional": "Nombre (opcional)",
+    "role": "Rol",
+    "lastLogin": "Último acceso",
+    "never": "Nunca",
+    "you": "tú",
+    "add": "Añadir usuario",
+    "activate": "Activar",
+    "deactivate": "Desactivar",
+    "deleteConfirm": "¿Eliminar a {{email}}? Ya no podrá iniciar sesión.",
+    "loadError": "No se pudieron cargar los usuarios.",
+    "genericError": "Algo salió mal. Inténtalo de nuevo.",
+    "empty": "Todavía no hay usuarios."
+  },
+  "roles": {
+    "admin": "Administrador",
+    "doctor": "Médico"
   },
   "dashboard": {
     "title": "Detector de Depresión",
@@ -52,7 +87,7 @@
     "deleteConfirm": "¿Seguro que quieres eliminar este dataset?"
   },
   "configure": {
-    "title": "Configurar: {{filename}}",
+    "title": "Configurar dataset",
     "datasetInfo": "Información del dataset",
     "rows_one": "Fila: {{count}}",
     "rows_other": "Filas: {{count}}",
@@ -86,7 +121,7 @@
     "save": "Guardar configuración"
   },
   "train": {
-    "title": "Entrenar: {{filename}}",
+    "title": "Ajustes de entrenamiento",
     "generalSettings": "Configuración general",
     "scalingType": "Tipo de escalado",
     "randomSeed": "Semilla aleatoria",
@@ -162,6 +197,7 @@
     "result": "Resultado de la predicción",
     "positive": "Positivo",
     "negative": "Negativo",
+    "whatItMeans": "¿Qué significa?",
     "tipBadgePositive": "Según el modelo, hay un {{value}}% de probabilidad de que esta persona presente depresión. Es una estimación estadística de apoyo a la decisión clínica, no un diagnóstico.",
     "tipBadgeNegative": "Según el modelo, hay un {{value}}% de probabilidad de que esta persona NO presente depresión (solo un {{positive}}% de probabilidad de que sí). Es una estimación estadística de apoyo a la decisión clínica, no un diagnóstico.",
     "tipBadgeNoProba": "Resultado del modelo para este caso. Este modelo no entrega una probabilidad. Es una estimación de apoyo a la decisión clínica, no un diagnóstico.",

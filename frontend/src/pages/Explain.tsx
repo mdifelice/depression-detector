@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { modelsApi, type ExplanationData, type GlobalImportance } from "../api";
+import PageHeader from "../components/PageHeader";
 
 function formatValue(v: number): string {
   return Number.isInteger(v) ? String(v) : v.toFixed(4);
@@ -14,12 +15,17 @@ function signed(v: number, digits = 4): string {
 export default function Explain() {
   const { id } = useParams<{ id: string }>();
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [data, setData] = useState<ExplanationData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [selected, setSelected] = useState(0);
   const [rocMissing, setRocMissing] = useState(false);
+  const [modelInfo, setModelInfo] = useState<{ filename: string; model_name: string } | null>(null);
+
+  useEffect(() => {
+    if (!id) return;
+    modelsApi.get(id).then((res) => setModelInfo(res.data)).catch(() => {});
+  }, [id]);
 
   useEffect(() => {
     if (!id) return;
@@ -54,12 +60,16 @@ export default function Explain() {
   }, [data]);
 
   const header = (
-    <header>
-      <h1>{t("explain.title")}</h1>
-      <div className="explanation-actions">
-        <button onClick={() => navigate(-1)}>{t("common.back")}</button>
-      </div>
-    </header>
+    <PageHeader
+      title={t("explain.title")}
+      subtitle={modelInfo ? `${modelInfo.filename} · ${modelInfo.model_name}` : undefined}
+      crumbs={[
+        { label: t("hub.models"), to: "/trained-models" },
+        { label: modelInfo?.filename ?? "…" },
+        { label: t("models.explain") },
+      ]}
+      back={-1}
+    />
   );
 
   if (loading) return <div className="explanation"><p>{t("explain.loading")}</p></div>;

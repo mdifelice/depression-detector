@@ -8,6 +8,14 @@ google-auth
 google-auth-oauthlib
 starlette-session
 itsdangerous
+SQLAlchemy==2.1.10
+PyMySQL==1.2.4
+# PyMySQL needs it for MySQL 8 default auth (caching_sha2_password).
+cryptography==51.0.1
+alembic==1.20.1
+# Roles & permissions (RBAC), policies stored in MySQL
+casbin==1.43.0
+casbin-sqlalchemy-adapter==1.4.0
 scikit-learn==1.9.1
 xgboost==3.4.1
 imbalanced-learn==0.14.2

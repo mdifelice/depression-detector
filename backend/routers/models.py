@@ -6,17 +6,18 @@ from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
-from fastapi import APIRouter, Request, HTTPException, Query
+from fastapi import APIRouter, Depends, Request, HTTPException, Query
 
 from config import DATA_DIR, MODELS_DIR
-from auth import get_current_user
 from models import (
+    User,
     DatasetMetadata,
     PredictionRequest,
     PredictionResponse,
     SavedModelInfo,
     SampleRowsResponse,
 )
+from permissions import Action, Resource, require
 from training.explain import SHAP_DATA_FILENAME, explain_instance, instance_methods
 
 router = APIRouter(prefix="/models", tags=["models"])
@@ -49,12 +50,13 @@ def _prediction_log_path(dataset_id: str) -> Path:
     return DATA_DIR / dataset_id / "logs" / "predictions.log"
 
 
-def _log_prediction(dataset_id: str, values: dict, result: dict):
+def _log_prediction(dataset_id: str, values: dict, result: dict, predicted_by: str):
     path = _prediction_log_path(dataset_id)
     path.parent.mkdir(parents=True, exist_ok=True)
     entry = {
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "dataset_id": dataset_id,
+        "predicted_by": predicted_by,
         "input": values,
         "prediction": result["prediction"],
         "probability": result.get("probability"),
@@ -65,8 +67,10 @@ def _log_prediction(dataset_id: str, values: dict, result: dict):
 
 
 @router.get("", response_model=list[SavedModelInfo])
-async def list_models(request: Request):
-    user = get_current_user(request)
+async def list_models(
+    request: Request,
+    user: User = Depends(require(Resource.MODELS, Action.READ)),
+):
     models = []
     for path in sorted(MODELS_DIR.glob("*.joblib")):
         dataset_id = path.stem
@@ -74,21 +78,23 @@ async def list_models(request: Request):
             metadata = _load_metadata(dataset_id)
         except HTTPException:
             continue
-        if metadata.uploaded_by == user.email:
-            model_data = joblib.load(path)
-            models.append(SavedModelInfo(
-                dataset_id=dataset_id,
-                filename=metadata.filename,
-                model_name=model_data["model_name"],
-                metrics=model_data["metrics"],
-                has_explanation=_has_explanation(dataset_id),
-            ))
+        model_data = joblib.load(path)
+        models.append(SavedModelInfo(
+            dataset_id=dataset_id,
+            filename=metadata.filename,
+            model_name=model_data["model_name"],
+            metrics=model_data["metrics"],
+            has_explanation=_has_explanation(dataset_id),
+        ))
     return models
 
 
 @router.get("/{dataset_id}", response_model=SavedModelInfo)
-async def get_model(dataset_id: str, request: Request):
-    get_current_user(request)
+async def get_model(
+    dataset_id: str,
+    request: Request,
+    user: User = Depends(require(Resource.MODELS, Action.READ)),
+):
     metadata = _load_metadata(dataset_id)
     model_data = _get_model_data(dataset_id)
     return SavedModelInfo(
@@ -101,8 +107,11 @@ async def get_model(dataset_id: str, request: Request):
 
 
 @router.get("/{dataset_id}/schema")
-async def get_model_schema(dataset_id: str, request: Request):
-    get_current_user(request)
+async def get_model_schema(
+    dataset_id: str,
+    request: Request,
+    user: User = Depends(require(Resource.MODELS, Action.READ)),
+):
     metadata = _load_metadata(dataset_id)
     model_data = _get_model_data(dataset_id)
     fields, _ = _build_fields(metadata, model_data)
@@ -192,8 +201,8 @@ async def get_sample_rows(
     request: Request,
     n: int = Query(default=50, ge=1, le=200),
     random: bool = False,
+    user: User = Depends(require(Resource.MODELS, Action.SAMPLE)),
 ):
-    get_current_user(request)
     metadata = _load_metadata(dataset_id)
     model_data = _get_model_data(dataset_id)
 
@@ -330,8 +339,12 @@ def _one_hot_legend(model_data: dict, metadata: DatasetMetadata) -> dict[str, di
 
 
 @router.post("/{dataset_id}/predict", response_model=PredictionResponse)
-async def predict(dataset_id: str, request: Request, payload: PredictionRequest):
-    get_current_user(request)
+async def predict(
+    dataset_id: str,
+    request: Request,
+    payload: PredictionRequest,
+    user: User = Depends(require(Resource.MODELS, Action.PREDICT)),
+):
     metadata = _load_metadata(dataset_id)
     model_data = _get_model_data(dataset_id)
 
@@ -363,7 +376,7 @@ async def predict(dataset_id: str, request: Request, payload: PredictionRequest)
         "probability": probability,
         "label": label,
     }
-    _log_prediction(dataset_id, payload.values, result)
+    _log_prediction(dataset_id, payload.values, result, predicted_by=user.email)
 
     return PredictionResponse(**result, explain_methods=instance_methods(model_data))
 
@@ -371,8 +384,12 @@ async def predict(dataset_id: str, request: Request, payload: PredictionRequest)
 # Deliberately a plain `def`: LIME/Anchor take seconds, so FastAPI runs this in its
 # worker thread pool instead of blocking the event loop.
 @router.post("/{dataset_id}/explain-prediction")
-def explain_prediction(dataset_id: str, request: Request, payload: PredictionRequest):
-    get_current_user(request)
+def explain_prediction(
+    dataset_id: str,
+    request: Request,
+    payload: PredictionRequest,
+    user: User = Depends(require(Resource.MODELS, Action.PREDICT)),
+):
     metadata = _load_metadata(dataset_id)
     model_data = _get_model_data(dataset_id)
 
@@ -396,8 +413,11 @@ def explain_prediction(dataset_id: str, request: Request, payload: PredictionReq
 
 
 @router.get("/{dataset_id}/prediction-logs")
-async def get_prediction_logs(dataset_id: str, request: Request):
-    get_current_user(request)
+async def get_prediction_logs(
+    dataset_id: str,
+    request: Request,
+    user: User = Depends(require(Resource.MODELS, Action.LOGS)),
+):
     path = _prediction_log_path(dataset_id)
     if not path.exists():
         return {"logs": []}
@@ -411,8 +431,11 @@ async def get_prediction_logs(dataset_id: str, request: Request):
 
 
 @router.get("/{dataset_id}/explanation")
-async def get_explanation(dataset_id: str, request: Request):
-    get_current_user(request)
+async def get_explanation(
+    dataset_id: str,
+    request: Request,
+    user: User = Depends(require(Resource.MODELS, Action.EXPLAIN)),
+):
     _get_model_data(dataset_id)
     json_path = DATA_DIR / dataset_id / "charts" / SHAP_DATA_FILENAME
     if not json_path.exists():
@@ -425,8 +448,11 @@ async def get_explanation(dataset_id: str, request: Request):
 
 
 @router.delete("/{dataset_id}")
-async def delete_model(dataset_id: str, request: Request):
-    get_current_user(request)
+async def delete_model(
+    dataset_id: str,
+    request: Request,
+    user: User = Depends(require(Resource.MODELS, Action.DELETE)),
+):
     model_file = MODELS_DIR / f"{dataset_id}.joblib"
     if model_file.exists():
         model_file.unlink()

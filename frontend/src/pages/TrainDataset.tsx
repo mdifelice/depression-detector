@@ -7,6 +7,7 @@ import {
   type DatasetMetadata,
   type TrainingSettings,
 } from "../api";
+import PageHeader from "../components/PageHeader";
 
 const SCALING_TYPES = ["standard", "minmax", "robust"];
 
@@ -112,7 +113,7 @@ export default function TrainDataset() {
         await datasetsApi.startTraining(id);
         navigate(`/results/${id}`);
       } else {
-        navigate("/dashboard");
+        navigate("/manage/datasets");
       }
     } catch (err: unknown) {
       const msg = axios.isAxiosError(err)
@@ -140,10 +141,17 @@ export default function TrainDataset() {
 
   return (
     <div className="configure-dataset">
-      <header className="sticky-header">
-        <h1>{t("train.title", { filename: metadata.filename })}</h1>
-        <button onClick={() => navigate("/dashboard")}>{t("common.back")}</button>
-      </header>
+      <PageHeader
+        className="sticky-header"
+        title={t("train.title")}
+        subtitle={metadata.filename}
+        crumbs={[
+          { label: t("hub.datasets"), to: "/manage/datasets" },
+          { label: metadata.filename },
+          { label: t("dashboard.train") },
+        ]}
+        back="/manage/datasets"
+      />
 
       <div className="table-scroll-container">
         <section>

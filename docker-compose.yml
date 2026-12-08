@@ -1,10 +1,30 @@
 services:
+  db:
+    image: mysql:8.4
+    # Reads MYSQL_DATABASE / MYSQL_USER / MYSQL_PASSWORD / MYSQL_ROOT_PASSWORD from the
+    # same file as the backend, so the credentials are defined only once.
+    env_file: ./backend/.env.prod
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_unicode_ci"]
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      # $$ = literal $ (evaluated inside the container, not by compose)
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
+    restart: unless-stopped
+
   backend:
     build: ./backend
     env_file: ./backend/.env.prod
     volumes:
       - app-data:/data
       - app-models:/models
+    depends_on:
+      db:
+        condition: service_healthy
     restart: unless-stopped
 
   frontend:
@@ -19,3 +39,4 @@ services:
 volumes:
   app-data:
   app-models:
+  db-data:

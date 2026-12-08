@@ -1,6 +1,13 @@
 # Dev overrides: live reload for backend (uvicorn --reload) and frontend (Vite HMR).
 # Usage: docker compose -f docker-compose.yml -f docker-compose.dev.yml up --build
 services:
+  db:
+    env_file: !override ./backend/.env.dev
+    # Exposed in dev so a backend run outside Docker (python main.py) or a SQL client
+    # can reach it on localhost. Not exposed in prod.
+    ports:
+      - "3306:3306"
+
   backend:
     env_file: !override ./backend/.env.dev
     command: ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]

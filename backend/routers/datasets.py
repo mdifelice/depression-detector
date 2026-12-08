@@ -4,10 +4,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 import pandas as pd
-from fastapi import APIRouter, File, UploadFile, HTTPException, Request
+from fastapi import APIRouter, Depends, File, UploadFile, HTTPException, Request
 
 from config import DATA_DIR, MODELS_DIR, ALLOWED_EXTENSIONS, MAX_UPLOAD_SIZE
 from auth import get_current_user
+from permissions import Action, Resource, require
 from models import (
     DatasetMetadata,
     DatasetMetadataUpdate,
@@ -23,7 +24,12 @@ from models import (
 from training import runner
 from training.defaults import build_default_models
 
-router = APIRouter(prefix="/datasets", tags=["datasets"])
+# Admin only: every endpoint needs datasets:manage.
+router = APIRouter(
+    prefix="/datasets",
+    tags=["datasets"],
+    dependencies=[Depends(require(Resource.DATASETS, Action.MANAGE))],
+)
 
 
 def _metadata_path(dataset_id: str) -> Path:
@@ -108,26 +114,25 @@ async def upload_dataset(
 
 @router.get("", response_model=list[DatasetInfo])
 async def list_datasets(request: Request):
-    user = get_current_user(request)
+    # Admin only (router dependency), so every dataset is listed, whoever uploaded it.
     datasets = []
     for path in sorted(DATA_DIR.glob("*.metadata.json")):
         with open(path, "r") as f:
             meta = DatasetMetadata(**json.load(f))
-        if meta.uploaded_by == user.email:
-            configured = bool(meta.target_column)
-            trained = (
-                (DATA_DIR / f"{meta.id}.job.json").exists()
-                or (DATA_DIR / meta.id / "results.json").exists()
-                or (MODELS_DIR / f"{meta.id}.joblib").exists()
-            )
-            datasets.append(DatasetInfo(
-                id=meta.id,
-                filename=meta.filename,
-                uploaded_at=meta.uploaded_at,
-                uploaded_by=meta.uploaded_by,
-                configured=configured,
-                trained=trained,
-            ))
+        configured = bool(meta.target_column)
+        trained = (
+            (DATA_DIR / f"{meta.id}.job.json").exists()
+            or (DATA_DIR / meta.id / "results.json").exists()
+            or (MODELS_DIR / f"{meta.id}.joblib").exists()
+        )
+        datasets.append(DatasetInfo(
+            id=meta.id,
+            filename=meta.filename,
+            uploaded_at=meta.uploaded_at,
+            uploaded_by=meta.uploaded_by,
+            configured=configured,
+            trained=trained,
+        ))
     return datasets
 
 

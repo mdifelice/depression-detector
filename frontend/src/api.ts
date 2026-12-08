@@ -6,9 +6,18 @@ const api = axios.create({
 });
 
 export interface User {
+  id: number;
   email: string;
   name: string;
   picture: string;
+  role: string | null;
+  /** "resource:action", e.g. "models:predict"; "*:*" = everything (admin) */
+  permissions: string[];
+}
+
+export interface AuthConfig {
+  dev_login: boolean;
+  dev_users: { email: string; role: string }[];
 }
 
 export interface DatasetInfo {
@@ -242,6 +251,17 @@ export interface SampleRowsResponse {
   rows: Record<string, string | number>[];
 }
 
+export interface ManagedUser {
+  id: number;
+  email: string;
+  name: string;
+  picture: string;
+  role: string | null;
+  is_active: boolean;
+  created_at: string | null;
+  last_login_at: string | null;
+}
+
 export const authApi = {
   loginWithToken: (token: string) =>
     api.post<User>("/auth/login-token", { token }),
@@ -249,6 +269,11 @@ export const authApi = {
   logout: () => api.post("/auth/logout"),
 
   me: () => api.get<User>("/auth/me"),
+
+  config: () => api.get<AuthConfig>("/auth/config"),
+
+  /** Dev only (backend DEV_LOGIN=true): log in as a sample user without Google. */
+  devLogin: (email: string) => api.post<User>("/auth/dev-login", { email }),
 };
 
 export const datasetsApi = {
@@ -329,5 +354,27 @@ export const modelsApi = {
 
   delete: (id: string) => api.delete(`/models/${id}`),
 };
+
+/** Admin only. */
+export const usersApi = {
+  list: () => api.get<ManagedUser[]>("/users"),
+
+  /** role -> its permissions, e.g. { doctor: ["models:predict", ...] } */
+  roles: () => api.get<Record<string, string[]>>("/users/roles"),
+
+  create: (data: { email: string; role: string; name?: string }) =>
+    api.post<ManagedUser>("/users", data),
+
+  update: (id: number, data: { role?: string; is_active?: boolean }) =>
+    api.patch<ManagedUser>(`/users/${id}`, data),
+
+  delete: (id: number) => api.delete(`/users/${id}`),
+};
+
+/** The backend's error message ({detail}) or a fallback. */
+export function apiError(err: unknown, fallback: string): string {
+  const detail = (err as { response?: { data?: { detail?: unknown } } }).response?.data?.detail;
+  return typeof detail === "string" ? detail : fallback;
+}
 
 export default api;
